@@ -1,3 +1,11 @@
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+```[cite: 10]
+
+Because that SVG line sits *after* your PNG line, browsers try to load `/favicon.svg` instead of your `/favicon.png`, which is why the tab icon kept coming up missing.
+
+Here is your complete updated file with that leftover SVG line removed and `?v=2` added to force browsers to refresh the icon:
+
+```astro
 ---
 import Header from '../components/Header.astro';
 import CyberAIAgent from '../components/CyberAIAgent.astro';
@@ -19,11 +27,11 @@ const {
 <!doctype html>
 <html lang="en" class="dark scroll-smooth">
   <head>
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="apple-touch-icon" href="/favicon.png" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png?v=2" />
+    <link rel="shortcut icon" type="image/png" href="/favicon.png?v=2" />
+    <link rel="apple-touch-icon" href="/favicon.png?v=2" />
     <meta name="generator" content={Astro.generator} />
     <title>{title} | TheCyberDefender</title>
     <meta name="description" content={description} />
