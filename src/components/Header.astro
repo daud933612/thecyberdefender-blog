@@ -59,7 +59,7 @@ const navLinks = [
         type="button"
         data-open-search
         aria-label="Search articles"
-        class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#071120] border border-cyan-500/20 hover:border-cyan-400/60 text-slate-400 hover:text-slate-200 text-xs font-mono transition-all shadow-inner group"
+        class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#071120] border border-cyan-500/20 hover:border-cyan-400/60 text-slate-400 hover:text-slate-200 text-xs font-mono transition-all shadow-inner group cursor-pointer"
       >
         <Search class="w-3.5 h-3.5 text-cyan-400 group-hover:scale-110 transition-transform" />
         <span class="hidden sm:inline text-[11px] text-slate-400">Search</span>
@@ -68,9 +68,10 @@ const navLinks = [
         </kbd>
       </button>
 
+      <!-- Smooth Scroll to Homepage Newsletter -->
       <a 
-        href="/subscribe" 
-        class="px-4 py-2 rounded-xl bg-[#00D2EE] hover:bg-cyan-300 text-slate-950 font-bold text-xs shadow-[0_0_20px_rgba(0,210,238,0.45)] transition-all"
+        href="/#newsletter" 
+        class="px-4 py-2 rounded-xl bg-[#00D2EE] hover:bg-cyan-300 text-slate-950 font-bold text-xs shadow-[0_0_20px_rgba(0,210,238,0.45)] transition-all cursor-pointer"
       >
         Subscribe
       </a>

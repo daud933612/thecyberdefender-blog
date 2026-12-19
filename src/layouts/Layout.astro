@@ -1,5 +1,6 @@
 ---
 import Header from '../components/Header.astro';
+import CyberAIAgent from '../components/CyberAIAgent.astro';
 import Footer from '../components/Footer.astro';
 import SearchModal from '../components/SearchModal.astro';
 import '../styles/global.css';
@@ -18,6 +19,8 @@ const {
 <!doctype html>
 <html lang="en" class="dark scroll-smooth">
   <head>
+    <link rel="icon" type="image/png" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -29,12 +32,34 @@ const {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   </head>
   <body class="bg-[#050B14] text-slate-200 font-sans min-h-screen flex flex-col selection:bg-cyan-500 selection:text-slate-950">
+    <div id="scroll-progress-container" class="fixed top-0 left-0 w-full h-[3px] z-[9999] bg-transparent pointer-events-none">
+  <div
+    id="scroll-progress-bar"
+    class="h-full w-0 bg-gradient-to-r from-[#3858e9] via-[#00d4ff] to-[#00ff9d] transition-[width] duration-75 ease-out shadow-[0_0_8px_rgba(0,212,255,0.6)]"
+  ></div>
+</div>
     <Header />
     <main class="flex-1">
       <slot />
     </main>
     <Footer />
     <SearchModal />
+    <script>
+  const progressBar = document.getElementById('scroll-progress-bar');
+
+  function updateScrollProgress() {
+    if (!progressBar) return;
+    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    progressBar.style.width = `${Math.min(100, Math.max(0, progress))}%`;
+  }
+
+  window.addEventListener('scroll', updateScrollProgress, { passive: true });
+  window.addEventListener('resize', updateScrollProgress);
+  updateScrollProgress();
+    </script>
+    <CyberAIAgent />
   </body>
 </html>
 

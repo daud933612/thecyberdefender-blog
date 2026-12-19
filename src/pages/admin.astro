@@ -1,253 +1,1732 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { 
-  Sparkles, 
-  AlertCircle, 
-  Send, 
-  Search, 
-  Settings
-} from 'lucide-astro';
 ---
 
-<Layout title="Article Studio & Live Publishing | TheCyberDefender">
-  <div class="max-w-[1500px] mx-auto px-4 sm:px-6 py-8">
-    
-    <!-- Top Action Bar -->
-    <div class="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-cyan-500/20">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span class="text-[10px] font-mono tracking-widest text-[#00E5FF] uppercase font-bold">Studio Hub</span>
-        </div>
-        <h1 class="text-2xl font-black text-white mt-1">Direct Article Publisher</h1>
-      </div>
+<Layout title="Post Editor | TheCyberDefender">
+  <div id="wp-editor-root" class="min-h-screen bg-white text-[#1e1e1e] font-sans flex flex-col select-none">
 
-      <div class="flex items-center gap-3">
-        <button 
-          id="configToggleBtn" 
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#091528] border border-cyan-500/40 text-slate-200 text-xs font-bold hover:bg-cyan-500/10 hover:border-cyan-400 transition-all cursor-pointer"
-        >
-          <Settings class="w-4 h-4 text-cyan-400" />
-          <span>Sync Settings</span>
-        </button>
-
-        <button 
-          id="publishBtn" 
-          class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#00D2EE] hover:bg-cyan-300 text-slate-950 text-xs font-black shadow-[0_0_25px_rgba(0,210,238,0.5)] transition-all cursor-pointer"
-        >
-          <Send class="w-4 h-4 stroke-[2.5]" />
-          <span id="publishBtnText">Publish Post Live</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Production GitHub Credentials Drawer -->
-    <div id="configDrawer" class="hidden mb-8 rounded-2xl bg-[#070E1B] border border-cyan-500/30 p-6 space-y-4 text-xs font-mono">
-      <div class="flex items-center justify-between border-b border-cyan-500/10 pb-3">
-        <span class="text-white font-bold">GitHub Repository Sync Credentials</span>
-        <span class="text-slate-400 text-[11px]">Stored locally in browser storage</span>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div>
-          <label class="block text-slate-400 uppercase text-[10px] mb-1">GitHub Personal Access Token</label>
-          <input id="ghToken" type="password" placeholder="ghp_xxxxxxxxxxxx" class="w-full px-3 py-2 rounded-lg bg-[#030712] border border-cyan-500/20 text-slate-200 focus:outline-none focus:border-[#00E5FF]" />
-        </div>
-        <div>
-          <label class="block text-slate-400 uppercase text-[10px] mb-1">GitHub Repository Owner</label>
-          <input id="ghOwner" type="text" placeholder="e.g. daud933612" class="w-full px-3 py-2 rounded-lg bg-[#030712] border border-cyan-500/20 text-slate-200 focus:outline-none focus:border-[#00E5FF]" />
-        </div>
-        <div>
-          <label class="block text-slate-400 uppercase text-[10px] mb-1">Repository Name</label>
-          <input id="ghRepo" type="text" placeholder="e.g. thecyberdefender-blog" class="w-full px-3 py-2 rounded-lg bg-[#030712] border border-cyan-500/20 text-slate-200 focus:outline-none focus:border-[#00E5FF]" />
-        </div>
-      </div>
-    </div>
-
-    <!-- Main Workspace -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <!-- ==================== 1. GUTENBERG TOP HEADER BAR ==================== -->
+    <header class="h-[60px] bg-white border-b border-[#e0e0e0] px-3 flex items-center justify-between sticky top-0 z-40">
       
-      <!-- Left: Gutenberg-Style Form & Content (8 Cols) -->
-      <div class="lg:col-span-8 space-y-6">
-        <div class="rounded-2xl bg-[#070E1B] border border-cyan-500/20 p-6 space-y-4 shadow-xl">
-          <div>
-            <label class="block text-[11px] font-mono text-cyan-400 uppercase font-semibold mb-2">Post Title (H1)</label>
-            <input 
-              id="postTitle" 
-              type="text" 
-              placeholder="e.g. How to Prevent Phishing Attacks (Real Examples + Tips)" 
-              class="w-full px-4 py-3 rounded-xl bg-[#030712] border border-cyan-500/30 text-white font-bold text-lg focus:outline-none focus:border-[#00E5FF] transition-all"
-            />
-          </div>
+      <!-- Left Controls -->
+      <div class="flex items-center gap-1.5">
+        <a href="/" title="Back to Site" class="w-9 h-9 flex items-center justify-center rounded hover:bg-[#f0f0f0] text-[#1e1e1e] transition-colors">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </a>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label class="block text-[10px] font-mono text-slate-400 uppercase mb-1">Permalink / Slug</label>
-              <input 
-                id="postSlug" 
-                type="text" 
-                placeholder="how-to-prevent-phishing-attacks" 
-                class="w-full px-3 py-2 rounded-lg bg-[#030712] border border-cyan-500/20 text-xs text-slate-200 font-mono focus:outline-none focus:border-[#00E5FF]"
-              />
-            </div>
-            <div>
-              <label class="block text-[10px] font-mono text-slate-400 uppercase mb-1">Category Tag</label>
-              <input 
-                id="postTag" 
-                type="text" 
-                value="Cybersecurity" 
-                class="w-full px-3 py-2 rounded-lg bg-[#030712] border border-cyan-500/20 text-xs text-slate-200 focus:outline-none focus:border-[#00E5FF]"
-              />
-            </div>
-            <div>
-              <label class="block text-[10px] font-mono text-slate-400 uppercase mb-1">Publish Date</label>
-              <input 
-                id="postDate" 
-                type="text" 
-                value={new Date().toLocaleDateString('en-us', { month: 'short', day: 'numeric', year: 'numeric' })}
-                class="w-full px-3 py-2 rounded-lg bg-[#030712] border border-cyan-500/20 text-xs text-slate-200 font-mono focus:outline-none focus:border-[#00E5FF]"
-              />
-            </div>
-          </div>
+        <button id="toggleInserterBtn" title="Toggle block inserter" class="w-9 h-9 flex items-center justify-center rounded bg-[#3858e9] hover:bg-[#2145e6] text-white transition-colors cursor-pointer">
+          <svg id="inserterIconPlus" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <svg id="inserterIconClose" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
 
-          <div>
-            <label class="block text-[10px] font-mono text-slate-400 uppercase mb-1">Meta Description (Snippet)</label>
-            <textarea 
-              id="postDesc" 
-              rows="2" 
-              placeholder="Provide a high-converting 140-160 character overview of the security briefing..." 
-              class="w-full px-3 py-2 rounded-lg bg-[#030712] border border-cyan-500/20 text-xs text-slate-200 focus:outline-none focus:border-[#00E5FF]"
-            ></textarea>
-          </div>
-        </div>
+        <button id="undoBtn" title="Undo (Ctrl+Z)" class="w-9 h-9 flex items-center justify-center rounded hover:bg-[#f0f0f0] text-[#1e1e1e] disabled:opacity-35 cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
 
-        <!-- Markdown Body -->
-        <div class="rounded-2xl bg-[#070E1B] border border-cyan-500/20 p-6 shadow-xl space-y-3">
-          <div class="flex items-center justify-between border-b border-cyan-500/10 pb-3">
-            <span class="text-xs font-mono text-slate-300 font-bold">Article Body Content (Markdown Supported)</span>
-            <span id="wordCountLive" class="text-xs font-mono text-[#00E5FF]">0 words</span>
-          </div>
+        <button id="redoBtn" title="Redo (Ctrl+Y)" class="w-9 h-9 flex items-center justify-center rounded hover:bg-[#f0f0f0] text-[#1e1e1e] disabled:opacity-35 cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+        </button>
 
-          <textarea 
-            id="postContent" 
-            rows="18" 
-            placeholder="Write your article here...&#10;&#10;## Introduction&#10;Detail the attack vector...&#10;&#10;### Defensive Remediation&#10;Implement zero trust policies..." 
-            class="w-full p-4 rounded-xl bg-[#030712] border border-cyan-500/30 text-slate-200 font-mono text-sm leading-relaxed focus:outline-none focus:border-[#00E5FF] transition-all"
-          ></textarea>
-        </div>
+        <button id="outlineBtn" title="Document Overview" class="w-9 h-9 flex items-center justify-center rounded hover:bg-[#f0f0f0] text-[#1e1e1e] cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="7" y1="12" x2="21" y2="12"/><line x1="11" y1="18" x2="21" y2="18"/></svg>
+        </button>
       </div>
 
-      <!-- Right: Rank Math Real-Time Live SEO Engine (4 Cols) -->
-      <div class="lg:col-span-4 space-y-6 sticky top-24">
-        
-        <!-- Score Meter Gauge Box -->
-        <div class="rounded-2xl bg-[#070E1B] border border-cyan-500/30 p-6 shadow-2xl relative overflow-hidden">
-          <div class="flex items-center justify-between">
-            <div>
-              <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 block">Rank Math SEO Score</span>
-              <span id="scoreLabel" class="text-xs font-bold text-amber-400">Needs Work</span>
-            </div>
-            <div id="scoreBox" class="w-16 h-16 rounded-2xl border-2 border-amber-400 bg-amber-400/10 flex items-center justify-center font-mono font-black text-2xl text-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.3)]">
-              <span id="scoreVal">0</span>
-            </div>
-          </div>
+      <!-- Center Command Palette Pill -->
+      <button id="commandPaletteBtn" class="hidden md:flex items-center justify-between w-[320px] lg:w-[380px] h-9 px-3.5 rounded bg-[#f0f0f0] hover:bg-[#e5e5e5] text-xs text-[#1e1e1e] transition-colors cursor-pointer">
+        <span class="truncate"><strong id="topBarTitlePreview">Untitled Post</strong> <span class="text-[#757575]">&middot; Post</span></span>
+        <kbd class="text-[11px] text-[#757575] font-mono">Ctrl+K</kbd>
+      </button>
 
-          <!-- Focus Keyword -->
-          <div class="mt-6 pt-5 border-t border-cyan-500/15">
-            <label class="block text-[11px] font-mono text-[#00E5FF] uppercase font-bold mb-1.5 flex items-center gap-1.5">
-              <Search class="w-3.5 h-3.5" />
-              Focus Keyword
-            </label>
-            <input 
-              id="focusKeyword" 
-              type="text" 
-              placeholder="e.g. phishing attacks" 
-              class="w-full px-3 py-2.5 rounded-xl bg-[#030712] border border-cyan-500/30 text-white text-xs font-mono focus:outline-none focus:border-[#00E5FF]"
-            />
-          </div>
-        </div>
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2">
+        <button id="saveDraftBtn" class="px-2.5 py-1.5 text-xs font-medium text-[#3858e9] hover:bg-[#f0f0f0] rounded transition-colors cursor-pointer">
+          Save draft
+        </button>
 
-        <!-- SEO Checklist -->
-        <div class="rounded-2xl bg-[#070E1B] border border-cyan-500/20 p-6 space-y-4 text-xs font-mono">
-          <h2 class="text-sm font-bold text-white font-sans flex items-center gap-2 pb-2 border-b border-cyan-500/15">
-            <Sparkles class="w-4 h-4 text-[#00E5FF]" />
-            Live Ranking Checklist
-          </h2>
+        <button id="previewModeBtn" title="Preview Post" class="w-9 h-9 flex items-center justify-center rounded hover:bg-[#f0f0f0] text-[#1e1e1e] cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </button>
 
-          <div class="space-y-3" id="checklist">
-            <div id="check-kw-title" class="flex items-center gap-2.5 text-slate-400">
-              <span class="status-icon"><AlertCircle class="w-4 h-4 text-slate-500" /></span>
-              <span>Keyword in Title</span>
-            </div>
+        <button id="configToggleBtn" title="GitHub Sync Settings" class="w-9 h-9 flex items-center justify-center rounded hover:bg-[#f0f0f0] text-[#1e1e1e] cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
 
-            <div id="check-kw-desc" class="flex items-center gap-2.5 text-slate-400">
-              <span class="status-icon"><AlertCircle class="w-4 h-4 text-slate-500" /></span>
-              <span>Keyword in Meta Description</span>
-            </div>
+        <button id="publishBtn" class="px-4 py-2 rounded bg-[#3858e9] hover:bg-[#2145e6] text-white text-xs font-medium transition-colors cursor-pointer">
+          <span id="publishBtnText">Publish</span>
+        </button>
 
-            <div id="check-kw-url" class="flex items-center gap-2.5 text-slate-400">
-              <span class="status-icon"><AlertCircle class="w-4 h-4 text-slate-500" /></span>
-              <span>Keyword in URL Slug</span>
-            </div>
+        <!-- Rank Math Score Pill Button -->
+        <button id="openRankMathBtn" title="Rank Math SEO" class="h-9 px-3 rounded flex items-center gap-1.5 text-white text-xs font-bold bg-[#e35b5b] hover:opacity-90 transition-all cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17h4v4H3v-4zm6-6h4v10H9V11zm6-6h4v16h-4V5z"/></svg>
+          <span id="topScorePill">0 / 100</span>
+        </button>
 
-            <div id="check-kw-intro" class="flex items-center gap-2.5 text-slate-400">
-              <span class="status-icon"><AlertCircle class="w-4 h-4 text-slate-500" /></span>
-              <span>Keyword in First 10% of Content</span>
-            </div>
-
-            <div id="check-kw-heading" class="flex items-center gap-2.5 text-slate-400">
-              <span class="status-icon"><AlertCircle class="w-4 h-4 text-slate-500" /></span>
-              <span>Keyword in H2 / H3 Subheadings</span>
-            </div>
-
-            <div id="check-length" class="flex items-center gap-2.5 text-slate-400">
-              <span class="status-icon"><AlertCircle class="w-4 h-4 text-slate-500" /></span>
-              <span>Length (min 600 words)</span>
-            </div>
-
-            <div id="check-density" class="flex items-center gap-2.5 text-slate-400">
-              <span class="status-icon"><AlertCircle class="w-4 h-4 text-slate-500" /></span>
-              <span>Keyword Density (0.8% - 2.5%)</span>
-            </div>
-          </div>
-        </div>
-
+        <!-- Toggle Right Sidebar -->
+        <button id="toggleSidebarBtn" title="Settings Sidebar" class="w-9 h-9 flex items-center justify-center rounded bg-[#1e1e1e] text-white cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+        </button>
       </div>
+    </header>
 
+    <!-- ==================== GITHUB SYNC SETTINGS DRAWER ==================== -->
+    <div id="configDrawer" class="hidden bg-[#f8f9fa] border-b border-[#e0e0e0] px-6 py-4 text-xs">
+      <div class="max-w-5xl mx-auto">
+        <div class="flex items-center justify-between mb-3">
+          <span class="font-bold text-[#1e1e1e]">GitHub Repository Sync Credentials (Stored locally in browser)</span>
+          <button id="closeConfigBtn" class="text-[#757575] hover:text-[#1e1e1e] cursor-pointer">Close &times;</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-[11px] font-semibold text-[#555] uppercase mb-1">GitHub Personal Access Token</label>
+            <input id="ghToken" type="password" placeholder="ghp_xxxxxxxxxxxx" class="w-full px-3 py-2 rounded border border-[#ccc] bg-white text-[#1e1e1e] focus:outline-none focus:border-[#3858e9]" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#555] uppercase mb-1">GitHub Repository Owner</label>
+            <input id="ghOwner" type="text" placeholder="e.g. daud933612" class="w-full px-3 py-2 rounded border border-[#ccc] bg-white text-[#1e1e1e] focus:outline-none focus:border-[#3858e9]" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#555] uppercase mb-1">Repository Name</label>
+            <input id="ghRepo" type="text" placeholder="e.g. thecyberdefender-blog" class="w-full px-3 py-2 rounded border border-[#ccc] bg-white text-[#1e1e1e] focus:outline-none focus:border-[#3858e9]" />
+          </div>
+        </div>
+      </div>
     </div>
+
+    <!-- ==================== 2. MAIN WORKSPACE (3-PANE FLEX) ==================== -->
+    <div class="flex-1 flex overflow-hidden relative">
+
+      <!-- LEFT DRAWER: FULL 160+ BLOCK INSERTER & DOCUMENT OUTLINE -->
+      <aside id="leftInserterDrawer" class="hidden w-[330px] bg-white border-r border-[#e0e0e0] flex flex-col h-[calc(100vh-60px)] sticky top-[60px] z-30">
+        <div class="flex border-b border-[#e0e0e0] px-3 pt-2">
+          <button data-inserter-tab="blocks" class="inserter-tab active px-3 py-2.5 text-xs font-semibold border-b-2 border-[#3858e9] text-[#1e1e1e] cursor-pointer">Blocks</button>
+          <button data-inserter-tab="patterns" class="inserter-tab px-3 py-2.5 text-xs font-medium text-[#555] hover:text-[#1e1e1e] cursor-pointer">Patterns</button>
+          <button data-inserter-tab="outline" class="inserter-tab px-3 py-2.5 text-xs font-medium text-[#555] hover:text-[#1e1e1e] cursor-pointer">Outline</button>
+          <button id="closeInserterBtn" class="ml-auto px-2 text-[#757575] hover:text-[#1e1e1e] cursor-pointer">&times;</button>
+        </div>
+
+        <!-- Blocks Tab -->
+        <div id="inserterTabBlocks" class="p-3 flex-1 overflow-y-auto space-y-4">
+          <div class="relative">
+            <input id="blockSearchInput" type="text" placeholder="Search 160+ blocks..." class="w-full pl-8 pr-3 py-2 text-xs bg-[#f0f0f0] border border-transparent focus:bg-white focus:border-[#3858e9] rounded focus:outline-none" />
+            <svg class="w-4 h-4 text-[#757575] absolute left-2.5 top-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+          <div id="blockCatalogContainer" class="space-y-5 pb-12"></div>
+        </div>
+
+        <!-- Patterns Tab -->
+        <div id="inserterTabPatterns" class="hidden p-3 flex-1 overflow-y-auto space-y-3 text-xs">
+          <p class="text-[#757575] text-[11px]">Click a ready-made cybersecurity briefing template to insert blocks:</p>
+          <button data-pattern="threat-brief" class="pattern-insert-btn w-full text-left p-3 rounded border border-[#e0e0e0] hover:border-[#3858e9] transition-colors cursor-pointer">
+            <div class="font-bold text-[#1e1e1e]">Threat Intelligence Briefing</div>
+            <div class="text-[11px] text-[#757575] mt-1">H2 Executive Summary + IOC Table + Remediation List</div>
+          </button>
+          <button data-pattern="howto-guide" class="pattern-insert-btn w-full text-left p-3 rounded border border-[#e0e0e0] hover:border-[#3858e9] transition-colors cursor-pointer">
+            <div class="font-bold text-[#1e1e1e]">Step-by-Step Security Guide</div>
+            <div class="text-[11px] text-[#757575] mt-1">Table of Contents + H2 Steps + Code Snippet</div>
+          </button>
+        </div>
+
+        <!-- Document Outline Tab -->
+        <div id="inserterTabOutline" class="hidden p-4 flex-1 overflow-y-auto text-xs space-y-3">
+          <div class="grid grid-cols-3 gap-2 p-2.5 bg-[#f8f9fa] rounded border border-[#e0e0e0] text-center">
+            <div><span class="block text-[10px] text-[#757575]">WORDS</span><strong id="outlineWords" class="text-sm">0</strong></div>
+            <div><span class="block text-[10px] text-[#757575]">BLOCKS</span><strong id="outlineBlocks" class="text-sm">1</strong></div>
+            <div><span class="block text-[10px] text-[#757575]">HEADINGS</span><strong id="outlineHeadings" class="text-sm">0</strong></div>
+          </div>
+          <div class="font-semibold text-[11px] uppercase text-[#757575] pt-2">Document Structure</div>
+          <div id="outlineTree" class="space-y-1 text-[#1e1e1e]"></div>
+        </div>
+      </aside>
+
+      <!-- CENTER CANVAS: GUTENBERG WRITING AREA -->
+      <main id="editorCanvasArea" class="flex-1 bg-white overflow-y-auto h-[calc(100vh-60px)] px-6 sm:px-12 py-12 select-text relative">
+        
+        <!-- DYNAMICALLY POSITIONED FLOATING BLOCK TOOLBAR (MOVES WITH SELECTED BLOCK) -->
+        <div id="floatingToolbar" class="hidden absolute z-30 inline-flex items-center bg-white border border-[#1e1e1e] rounded shadow-lg divide-x divide-[#e0e0e0] text-xs transition-all duration-75">
+          <span id="toolbarBlockType" class="px-3 py-2 font-semibold text-[#1e1e1e] bg-[#f8f9fa]">¶ Paragraph</span>
+          <div class="flex items-center px-1">
+            <button data-cmd="bold" title="Bold" class="toolbar-fmt-btn w-8 h-8 font-bold hover:bg-[#f0f0f0] rounded cursor-pointer">B</button>
+            <button data-cmd="italic" title="Italic" class="toolbar-fmt-btn w-8 h-8 italic hover:bg-[#f0f0f0] rounded cursor-pointer">I</button>
+            <button data-cmd="code" title="Inline Code" class="toolbar-fmt-btn w-8 h-8 font-mono hover:bg-[#f0f0f0] rounded cursor-pointer">&lt;&gt;</button>
+            <button data-cmd="link" title="Insert Link" class="toolbar-fmt-btn w-8 h-8 hover:bg-[#f0f0f0] rounded cursor-pointer">🔗</button>
+          </div>
+          <div class="flex items-center px-1">
+            <button data-move="up" title="Move Up" class="toolbar-move-btn w-7 h-8 hover:bg-[#f0f0f0] rounded cursor-pointer">↑</button>
+            <button data-move="down" title="Move Down" class="toolbar-move-btn w-7 h-8 hover:bg-[#f0f0f0] rounded cursor-pointer">↓</button>
+            <button data-action="duplicate" title="Duplicate Block" class="toolbar-act-btn w-7 h-8 hover:bg-[#f0f0f0] rounded cursor-pointer">❐</button>
+            <button data-action="delete" title="Remove Block" class="toolbar-act-btn w-7 h-8 text-red-600 hover:bg-red-50 rounded cursor-pointer">🗑</button>
+          </div>
+        </div>
+
+        <div class="max-w-[760px] mx-auto pb-32 pt-4">
+
+          <!-- Featured Image Banner Preview (if set) -->
+          <div id="canvasFeaturedPreview" class="hidden mb-8 relative group rounded overflow-hidden border border-[#e0e0e0]">
+            <img id="canvasFeaturedImg" src="" alt="" class="w-full max-h-[360px] object-cover" />
+            <button id="removeCanvasFeaturedBtn" class="absolute top-3 right-3 px-2.5 py-1 bg-black/75 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">Remove Featured Image</button>
+          </div>
+
+          <!-- Post Title (H1) -->
+          <textarea 
+            id="postTitle" 
+            rows="1" 
+            placeholder="Add title" 
+            class="w-full text-[36px] sm:text-[42px] font-serif font-bold text-[#1e1e1e] placeholder-[#949494] resize-none overflow-hidden focus:outline-none leading-tight mb-8"
+          ></textarea>
+
+          <!-- Dynamic Blocks Container -->
+          <div id="blocksContainer" class="space-y-4"></div>
+
+          <!-- Bottom Quick Add Block Area -->
+          <div class="mt-6 flex items-center justify-between pt-4 border-t border-transparent hover:border-[#f0f0f0] transition-colors">
+            <button id="appendParagraphBtn" class="text-sm text-[#757575] hover:text-[#1e1e1e] cursor-pointer">
+              Type <kbd class="px-1.5 py-0.5 bg-[#f0f0f0] rounded text-xs">/</kbd> to choose a block, or click to add paragraph...
+            </button>
+            <button id="inlinePlusBtn" title="Add block" class="w-7 h-7 bg-[#1e1e1e] hover:bg-[#3858e9] text-white flex items-center justify-center rounded-sm text-base font-bold cursor-pointer">+</button>
+          </div>
+        </div>
+
+        <!-- Slash (/) Command Floating Menu -->
+        <div id="slashMenu" class="hidden fixed z-50 w-64 max-h-72 overflow-y-auto bg-white border border-[#ccc] rounded shadow-xl py-1 text-xs"></div>
+
+        <!-- Breadcrumb Footer Bar -->
+        <div class="fixed bottom-0 left-0 right-0 lg:right-[320px] h-7 bg-white border-t border-[#e0e0e0] px-4 flex items-center justify-between text-[11px] text-[#757575] z-10">
+          <div id="canvasBreadcrumb">Post &rsaquo; Paragraph</div>
+          <div id="wordCountLive">0 words</div>
+        </div>
+      </main>
+
+      <!-- ==================== 3. RIGHT INSPECTOR SIDEBAR ==================== -->
+      <aside id="rightInspectorSidebar" class="w-full lg:w-[320px] bg-white border-l border-[#e0e0e0] h-[calc(100vh-60px)] overflow-y-auto sticky top-[60px] z-30 flex flex-col">
+
+        <!-- MODE A: GUTENBERG POST & BLOCK INSPECTOR -->
+        <div id="gutenbergSidebarPanel" class="flex-1 flex flex-col">
+          <div class="flex items-center justify-between border-b border-[#e0e0e0] px-3">
+            <div class="flex">
+              <button id="tabPostBtn" class="px-4 py-3 text-xs font-semibold border-b-2 border-[#3858e9] text-[#1e1e1e] cursor-pointer">Post</button>
+              <button id="tabBlockBtn" class="px-4 py-3 text-xs font-medium text-[#555] hover:text-[#1e1e1e] cursor-pointer">Block</button>
+            </div>
+            <button id="closeSidebarBtn" class="text-[#757575] hover:text-[#1e1e1e] p-1 cursor-pointer">&times;</button>
+          </div>
+
+          <!-- POST TAB CONTENT -->
+          <div id="postInspectorContent" class="divide-y divide-[#e0e0e0] text-xs">
+            
+            <div class="p-4 space-y-3">
+              <div class="flex items-center gap-2 font-semibold text-[#1e1e1e]">
+                <span>✒️</span>
+                <span id="sidebarPostTitle" class="truncate">Untitled Post</span>
+              </div>
+
+              <!-- Featured Image Box -->
+              <div>
+                <div id="featuredImagePlaceholder" class="w-full h-24 rounded border border-dashed border-[#949494] bg-[#f8f9fa] hover:bg-[#f0f0f0] flex items-center justify-center text-[#3858e9] font-medium cursor-pointer transition-colors">
+                  Set featured image
+                </div>
+                <div id="featuredImageBox" class="hidden space-y-2">
+                  <img id="sidebarFeaturedThumb" src="" alt="" class="w-full h-32 object-cover rounded border border-[#e0e0e0]" />
+                  <div class="flex gap-2">
+                    <button id="replaceFeaturedBtn" class="flex-1 py-1.5 border border-[#ccc] rounded hover:bg-[#f0f0f0] cursor-pointer">Replace</button>
+                    <button id="removeFeaturedBtn" class="py-1.5 px-3 text-red-600 hover:bg-red-50 rounded cursor-pointer">Remove</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Meta Key-Value Rows -->
+              <div class="space-y-2.5 pt-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[#555]">Status</span>
+                  <select id="postStatus" class="text-[#3858e9] font-medium bg-transparent focus:outline-none cursor-pointer">
+                    <option value="published">Published</option>
+                    <option value="draft">Draft</option>
+                  </select>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-[#555]">Date</span>
+                  <input id="postDate" type="text" value={new Date().toLocaleDateString('en-us', { month: 'short', day: 'numeric', year: 'numeric' })} class="text-right text-[#3858e9] font-medium w-32 bg-transparent focus:outline-none" />
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[#555]">Slug</span>
+                  <input id="postSlug" type="text" placeholder="post-slug" class="text-right text-[#3858e9] font-mono text-[11px] w-44 bg-transparent border-b border-transparent focus:border-[#3858e9] focus:outline-none" />
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-[#555]">Author</span>
+                  <input id="postAuthor" type="text" value="TheCyberDefender" class="text-right text-[#1e1e1e] font-medium w-36 bg-transparent border-b border-transparent focus:border-[#3858e9] focus:outline-none" />
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-[#555]">Discussion</span>
+                  <select id="postDiscussion" class="text-[#3858e9] font-medium bg-transparent focus:outline-none cursor-pointer">
+                    <option value="open">Open</option>
+                    <option value="closed">Closed</option>
+                  </select>
+                </div>
+              </div>
+
+              <button id="clearEditorBtn" class="w-full mt-2 py-2 border border-[#cc1818] text-[#cc1818] hover:bg-red-50 rounded font-medium transition-colors cursor-pointer">
+                Move to trash
+              </button>
+            </div>
+
+            <!-- Accordion: Optimize SEO -->
+            <details class="group p-4" open>
+              <summary class="font-semibold text-[#1e1e1e] flex items-center justify-between cursor-pointer list-none">
+                <span class="flex items-center gap-1.5">Optimize SEO <span class="w-4 h-4 rounded-full bg-[#1e1e1e] text-white text-[10px] inline-flex items-center justify-center">⚡</span></span>
+                <span class="text-[#757575] group-open:rotate-180 transition-transform">⌄</span>
+              </summary>
+              <div class="mt-3 space-y-3">
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-[#555] mb-1">SEO Title</label>
+                  <textarea id="seoTitleInput" rows="2" placeholder="Write a title..." class="w-full p-2 border border-[#949494] rounded focus:border-[#3858e9] focus:outline-none"></textarea>
+                  <span id="seoTitleCharCount" class="text-[11px] text-[#757575]">0 characters</span>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-[#555] mb-1">SEO Description</label>
+                  <textarea id="postDesc" rows="3" placeholder="Write a description..." class="w-full p-2 border border-[#949494] rounded focus:border-[#3858e9] focus:outline-none"></textarea>
+                  <span id="seoDescCharCount" class="text-[11px] text-[#757575]">0 characters</span>
+                </div>
+                <button id="openSnippetModalBtn" class="px-3 py-1.5 border border-[#3858e9] text-[#3858e9] hover:bg-blue-50 rounded font-medium cursor-pointer">
+                  View previews
+                </button>
+                <div class="pt-2 flex items-start gap-2.5">
+                  <input id="hideSearchToggle" type="checkbox" class="mt-0.5 accent-[#3858e9]" />
+                  <div>
+                    <label for="hideSearchToggle" class="font-medium text-[#1e1e1e] block">Hide page from search engines</label>
+                    <p class="text-[11px] text-[#757575] mt-0.5">If selected, a 'noindex' tag will instruct search engines not to index this page.</p>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-[#555] mb-1">Schema Type</label>
+                  <select id="schemaTypeSelect" class="w-full p-2 border border-[#949494] rounded bg-white focus:border-[#3858e9] focus:outline-none">
+                    <option value="Article">Default (Article)</option>
+                    <option value="BlogPosting">BlogPosting</option>
+                    <option value="TechArticle">TechArticle</option>
+                    <option value="HowTo">HowTo Guide</option>
+                  </select>
+                </div>
+              </div>
+            </details>
+
+            <!-- Accordion: Excerpt -->
+            <details class="group p-4">
+              <summary class="font-semibold text-[#1e1e1e] flex items-center justify-between cursor-pointer list-none">
+                <span>Excerpt</span>
+                <span class="text-[#757575] group-open:rotate-180 transition-transform">⌄</span>
+              </summary>
+              <div class="mt-3 space-y-2.5">
+                <label class="block text-[10px] font-bold uppercase text-[#555]">Write an excerpt (optional)</label>
+                <textarea id="postExcerpt" rows="3" class="w-full p-2 border border-[#949494] rounded focus:border-[#3858e9] focus:outline-none"></textarea>
+                <div class="pt-1">
+                  <div class="flex items-center justify-between text-[10px] font-bold uppercase text-[#555] mb-1">
+                    <span>Desired Length (Words)</span>
+                    <span id="excerptLenVal">50</span>
+                  </div>
+                  <input id="excerptLenSlider" type="range" min="15" max="120" value="50" class="w-full accent-[#3858e9]" />
+                </div>
+                <button id="autoGenerateExcerptBtn" class="px-3 py-1.5 border border-[#ccc] hover:bg-[#f0f0f0] rounded font-medium cursor-pointer">
+                  Generate from content
+                </button>
+              </div>
+            </details>
+
+            <!-- Accordion: Categories -->
+            <details class="group p-4" open>
+              <summary class="font-semibold text-[#1e1e1e] flex items-center justify-between cursor-pointer list-none">
+                <span>Categories</span>
+                <span class="text-[#757575] group-open:rotate-180 transition-transform">⌄</span>
+              </summary>
+              <div class="mt-3 space-y-2">
+                <div id="categoriesList" class="space-y-1.5">
+                  <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="postCatRadio" value="Cybersecurity" checked class="accent-[#3858e9]" /> Cybersecurity</label>
+                  <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="postCatRadio" value="Threat Intelligence" class="accent-[#3858e9]" /> Threat Intelligence</label>
+                  <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="postCatRadio" value="Network Security" class="accent-[#3858e9]" /> Network Security</label>
+                  <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="postCatRadio" value="Guides & Tutorials" class="accent-[#3858e9]" /> Guides & Tutorials</label>
+                  <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="postCatRadio" value="Uncategorized" class="accent-[#3858e9]" /> Uncategorized</label>
+                </div>
+                <input id="postTag" type="hidden" value="Cybersecurity" />
+                <div class="pt-2">
+                  <button id="showNewCatBtn" class="text-[#3858e9] underline cursor-pointer">Add Category</button>
+                  <div id="newCatBox" class="hidden mt-2 flex gap-1.5">
+                    <input id="newCatInput" type="text" placeholder="New category name" class="flex-1 px-2 py-1 border border-[#ccc] rounded" />
+                    <button id="addNewCatBtn" class="px-2.5 py-1 bg-[#3858e9] text-white rounded cursor-pointer">Add</button>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <!-- Accordion: Tags -->
+            <details class="group p-4" open>
+              <summary class="font-semibold text-[#1e1e1e] flex items-center justify-between cursor-pointer list-none">
+                <span>Tags</span>
+                <span class="text-[#757575] group-open:rotate-180 transition-transform">⌄</span>
+              </summary>
+              <div class="mt-3 space-y-2">
+                <label class="block text-[10px] font-bold uppercase text-[#555]">Add Tag</label>
+                <div id="tagsChipsContainer" class="flex flex-wrap gap-1.5"></div>
+                <input id="tagInput" type="text" placeholder="Add tag & press Enter" class="w-full p-2 border border-[#949494] rounded focus:border-[#3858e9] focus:outline-none" />
+                <p class="text-[11px] text-[#757575]">Separate with commas or the Enter key.</p>
+              </div>
+            </details>
+          </div>
+
+          <!-- BLOCK TAB CONTENT -->
+          <div id="blockInspectorContent" class="hidden divide-y divide-[#e0e0e0] text-xs">
+            <div class="p-4">
+              <div id="selectedBlockHeader" class="font-bold text-sm text-[#1e1e1e]">¶ Paragraph</div>
+              <p id="selectedBlockDesc" class="text-[11px] text-[#757575] mt-1">Start with the basic building block of all narrative.</p>
+            </div>
+
+            <div id="blockImageSettings" class="hidden p-4 space-y-2">
+              <label class="block text-[10px] font-bold uppercase text-[#555]">Alternative Text (SEO)</label>
+              <textarea id="blockImgAltInput" rows="2" placeholder="Describe the purpose of the image..." class="w-full p-2 border border-[#949494] rounded"></textarea>
+              <button id="blockReplaceImgBtn" class="w-full py-1.5 border border-[#3858e9] text-[#3858e9] rounded hover:bg-blue-50 cursor-pointer">Open Media Library</button>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <div class="font-semibold text-[#1e1e1e]">Typography</div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-[#555] mb-1.5">Font Size</label>
+                <div class="grid grid-cols-4 border border-[#ccc] rounded overflow-hidden">
+                  <button data-size="text-sm" class="block-size-btn py-1.5 hover:bg-[#f0f0f0] cursor-pointer">S</button>
+                  <button data-size="text-base" class="block-size-btn py-1.5 bg-[#1e1e1e] text-white cursor-pointer">M</button>
+                  <button data-size="text-lg" class="block-size-btn py-1.5 hover:bg-[#f0f0f0] cursor-pointer">L</button>
+                  <button data-size="text-xl" class="block-size-btn py-1.5 hover:bg-[#f0f0f0] cursor-pointer">XL</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-[#555]">Text Color</span>
+                <input id="blockTextColorInput" type="color" value="#1e1e1e" class="w-7 h-7 border border-[#ccc] rounded cursor-pointer" />
+              </div>
+            </div>
+
+            <div class="p-4 space-y-3">
+              <div class="font-semibold text-[#1e1e1e]">Background</div>
+              <div class="flex items-center justify-between">
+                <span class="text-[#555]">Background Color</span>
+                <input id="blockBgColorInput" type="color" value="#ffffff" class="w-7 h-7 border border-[#ccc] rounded cursor-pointer" />
+              </div>
+            </div>
+
+            <details class="group p-4" open>
+              <summary class="font-semibold text-[#1e1e1e] flex items-center justify-between cursor-pointer list-none">
+                <span>Advanced</span>
+                <span class="text-[#757575] group-open:rotate-180 transition-transform">⌄</span>
+              </summary>
+              <div class="mt-3 space-y-3">
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-[#555] mb-1">HTML Anchor</label>
+                  <input id="blockAnchorInput" type="text" placeholder="section-id" class="w-full p-2 border border-[#949494] rounded font-mono" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-[#555] mb-1">Additional CSS Class(es)</label>
+                  <input id="blockCssClassInput" type="text" placeholder="custom-box highlight" class="w-full p-2 border border-[#949494] rounded font-mono" />
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <!-- MODE B: RANK MATH SEO SIDEBAR PANEL -->
+        <div id="rankMathSidebarPanel" class="hidden flex-1 flex flex-col">
+          <div class="px-4 py-3 border-b border-[#e0e0e0] flex items-center justify-between">
+            <span class="font-bold text-sm text-[#1e1e1e]">Rank Math</span>
+            <button id="closeRankMathBtn" class="text-xs text-[#3858e9] hover:underline cursor-pointer">&larr; Back to Post</button>
+          </div>
+
+          <div class="grid grid-cols-4 border-b border-[#e0e0e0] text-[11px] font-medium text-center">
+            <button data-rm-tab="general" class="rm-tab-btn py-2.5 border-b-2 border-[#0693e3] text-[#0693e3] font-semibold cursor-pointer">⚙ General</button>
+            <button data-rm-tab="advanced" class="rm-tab-btn py-2.5 text-[#555] hover:text-[#1e1e1e] cursor-pointer">🧰 Advanced</button>
+            <button data-rm-tab="schema" class="rm-tab-btn py-2.5 text-[#555] hover:text-[#1e1e1e] cursor-pointer">📜 Schema</button>
+            <button data-rm-tab="social" class="rm-tab-btn py-2.5 text-[#555] hover:text-[#1e1e1e] cursor-pointer">🔗 Social</button>
+          </div>
+
+          <!-- RM TAB 1: GENERAL -->
+          <div id="rmTabGeneral" class="divide-y divide-[#e0e0e0] text-xs">
+            <div class="p-4 space-y-2.5">
+              <div class="font-semibold text-[#1e1e1e]">Preview</div>
+              <div class="p-3 bg-[#f8f9fa] rounded border border-[#e0e0e0] space-y-1">
+                <div id="rmSerpUrl" class="text-[11px] text-[#202124] truncate">https://thecyberdefender.live/blog/post-slug</div>
+                <div id="rmSerpTitle" class="text-sm font-medium text-[#1a0dab] leading-snug line-clamp-1">Untitled Post - TheCyberDefender</div>
+                <div id="rmSerpDesc" class="text-[11px] text-[#4d5156] line-clamp-2">Add a meta description to preview how your article appears on Google Search.</div>
+              </div>
+              <button id="rmEditSnippetBtn" class="px-3 py-1.5 bg-[#0693e3] hover:bg-[#057bc0] text-white rounded font-medium cursor-pointer">
+                Edit Snippet
+              </button>
+            </div>
+
+            <div class="p-4 space-y-2.5">
+              <label class="font-semibold text-[#1e1e1e] block">Focus Keyword</label>
+              <input id="focusKeyword" type="text" placeholder="Example: phishing attacks" class="w-full px-3 py-2 border border-[#949494] rounded focus:border-[#0693e3] focus:outline-none" />
+              <label class="flex items-center gap-2 text-[11px] text-[#555] cursor-pointer pt-1">
+                <input id="pillarContentCheck" type="checkbox" class="accent-[#0693e3]" />
+                This post is Pillar Content
+              </label>
+            </div>
+
+            <details class="group p-4" open>
+              <summary class="font-semibold text-[#1e1e1e] flex items-center justify-between cursor-pointer list-none">
+                <span>Basic SEO</span>
+                <span id="badgeBasicSeo" class="px-2 py-0.5 rounded-full text-[10px] bg-red-100 text-red-700 font-bold">6 Errors</span>
+              </summary>
+              <div id="rmBasicList" class="mt-3 space-y-2 text-[11px]"></div>
+            </details>
+
+            <details class="group p-4">
+              <summary class="font-semibold text-[#1e1e1e] flex items-center justify-between cursor-pointer list-none">
+                <span>Additional</span>
+                <span id="badgeAdditionalSeo" class="px-2 py-0.5 rounded-full text-[10px] bg-red-100 text-red-700 font-bold">4 Errors</span>
+              </summary>
+              <div id="rmAdditionalList" class="mt-3 space-y-2 text-[11px]"></div>
+            </details>
+
+            <details class="group p-4">
+              <summary class="font-semibold text-[#1e1e1e] flex items-center justify-between cursor-pointer list-none">
+                <span>Title Readability</span>
+                <span id="badgeTitleRead" class="px-2 py-0.5 rounded-full text-[10px] bg-red-100 text-red-700 font-bold">3 Errors</span>
+              </summary>
+              <div id="rmTitleReadList" class="mt-3 space-y-2 text-[11px]"></div>
+            </details>
+
+            <details class="group p-4">
+              <summary class="font-semibold text-[#1e1e1e] flex items-center justify-between cursor-pointer list-none">
+                <span>Content Readability</span>
+                <span id="badgeContentRead" class="px-2 py-0.5 rounded-full text-[10px] bg-red-100 text-red-700 font-bold">2 Errors</span>
+              </summary>
+              <div id="rmContentReadList" class="mt-3 space-y-2 text-[11px]"></div>
+            </details>
+          </div>
+
+          <!-- RM TAB 2: ADVANCED -->
+          <div id="rmTabAdvanced" class="hidden divide-y divide-[#e0e0e0] text-xs p-4 space-y-4">
+            <div class="space-y-2">
+              <div class="font-bold text-[11px] uppercase text-[#555]">Robots Meta</div>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="flex items-center gap-1.5"><input type="checkbox" id="rmIndex" checked class="accent-[#0693e3]" /> Index</label>
+                <label class="flex items-center gap-1.5"><input type="checkbox" id="rmNoIndex" class="accent-[#0693e3]" /> No Index</label>
+                <label class="flex items-center gap-1.5"><input type="checkbox" id="rmNofollow" class="accent-[#0693e3]" /> Nofollow</label>
+                <label class="flex items-center gap-1.5"><input type="checkbox" id="rmNoArchive" class="accent-[#0693e3]" /> No Archive</label>
+                <label class="flex items-center gap-1.5"><input type="checkbox" id="rmNoImgIndex" class="accent-[#0693e3]" /> No Image Index</label>
+                <label class="flex items-center gap-1.5"><input type="checkbox" id="rmNoSnippet" class="accent-[#0693e3]" /> No Snippet</label>
+              </div>
+            </div>
+            <div class="pt-4 space-y-2.5">
+              <div class="font-bold text-[11px] uppercase text-[#555]">Advanced Robots Meta</div>
+              <div class="flex items-center justify-between">
+                <span>Max Snippet</span>
+                <input type="number" id="rmMaxSnippet" value="-1" class="w-20 px-2 py-1 border border-[#ccc] rounded text-right" />
+              </div>
+              <div class="flex items-center justify-between">
+                <span>Max Video Preview</span>
+                <input type="number" id="rmMaxVideo" value="-1" class="w-20 px-2 py-1 border border-[#ccc] rounded text-right" />
+              </div>
+              <div class="flex items-center justify-between">
+                <span>Max Image Preview</span>
+                <select id="rmMaxImage" class="px-2 py-1 border border-[#ccc] rounded bg-white">
+                  <option value="large">Large</option>
+                  <option value="standard">Standard</option>
+                  <option value="none">None</option>
+                </select>
+              </div>
+            </div>
+            <div class="pt-4 space-y-2">
+              <div class="font-bold text-[11px] uppercase text-[#555]">Googlebot-News Index</div>
+              <div class="flex gap-4">
+                <label class="flex items-center gap-1.5"><input type="radio" name="gnews" value="index" checked class="accent-[#0693e3]" /> Index</label>
+                <label class="flex items-center gap-1.5"><input type="radio" name="gnews" value="noindex" class="accent-[#0693e3]" /> No Index</label>
+              </div>
+            </div>
+            <div class="pt-4 space-y-1.5">
+              <label class="font-semibold text-[#1e1e1e] block">Canonical URL</label>
+              <input id="rmCanonicalUrl" type="url" placeholder="https://thecyberdefender.live/blog/..." class="w-full px-2.5 py-1.5 border border-[#ccc] rounded" />
+            </div>
+          </div>
+
+          <!-- RM TAB 3: SCHEMA -->
+          <div id="rmTabSchema" class="hidden p-4 space-y-4 text-xs">
+            <p class="text-[#555]">Configure Schema Markup for your pages. Search engines use structured data to display rich results in SERPs.</p>
+            <div class="font-bold text-[#1e1e1e]">Schema in Use</div>
+            <div class="p-3 border border-[#0693e3] rounded flex items-center justify-between bg-blue-50/30">
+              <span class="font-semibold text-[#1e1e1e]" id="activeSchemaLabel">📜 Article</span>
+              <button id="previewSchemaJsonBtn" class="text-[#0693e3] hover:underline cursor-pointer">View JSON-LD</button>
+            </div>
+            <pre id="schemaJsonPreviewBox" class="hidden p-2.5 bg-[#1e1e1e] text-emerald-400 rounded text-[10px] overflow-x-auto font-mono"></pre>
+          </div>
+
+          <!-- RM TAB 4: SOCIAL -->
+          <div id="rmTabSocial" class="hidden p-4 space-y-3 text-xs">
+            <p class="text-[#555]">Customize Open Graph & Twitter Card title, description, and thumbnail image.</p>
+            <button id="openSocialModalBtn" class="w-full py-2 bg-[#0693e3] hover:bg-[#057bc0] text-white rounded font-medium cursor-pointer">
+              Open Social Snippet Editor
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ==================== 4. MODAL: FEATURED IMAGE & MEDIA LIBRARY ==================== -->
+    <div id="mediaLibraryModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-5xl h-[82vh] rounded shadow-2xl flex flex-col overflow-hidden">
+        <div class="px-6 py-4 border-b border-[#e0e0e0] flex items-center justify-between">
+          <h2 class="text-lg font-semibold text-[#1e1e1e]">Featured image &amp; Media Library</h2>
+          <button id="closeMediaModalBtn" class="text-2xl text-[#757575] hover:text-[#1e1e1e] cursor-pointer">&times;</button>
+        </div>
+
+        <div class="px-6 border-b border-[#e0e0e0] flex gap-4 text-xs">
+          <button data-media-tab="upload" class="media-tab-btn py-2.5 text-[#555] hover:text-[#1e1e1e] cursor-pointer">Upload files</button>
+          <button data-media-tab="library" class="media-tab-btn py-2.5 border-b-2 border-[#3858e9] font-semibold text-[#1e1e1e] cursor-pointer">Media Library</button>
+        </div>
+
+        <div id="mediaTabUpload" class="hidden flex-1 flex flex-col items-center justify-center p-8 text-center space-y-4">
+          <div class="w-full max-w-md p-10 border-2 border-dashed border-[#ccc] rounded-lg space-y-3">
+            <p class="text-base font-medium text-[#1e1e1e]">Drop files to upload to GitHub (<code class="text-xs bg-[#f0f0f0] px-1">public/images/</code>)</p>
+            <p class="text-xs text-[#757575]">or</p>
+            <label class="inline-block px-4 py-2 bg-[#3858e9] text-white text-xs font-medium rounded cursor-pointer hover:bg-[#2145e6]">
+              Select Files
+              <input id="mediaFileUploadInput" type="file" accept="image/*" class="hidden" />
+            </label>
+            <p id="mediaUploadStatus" class="text-xs text-[#3858e9] font-medium"></p>
+          </div>
+          <div class="w-full max-w-md pt-4 border-t border-[#e0e0e0] text-left space-y-2">
+            <label class="block text-xs font-semibold text-[#1e1e1e]">Or paste direct external Image URL:</label>
+            <div class="flex gap-2">
+              <input id="externalImageUrlInput" type="url" placeholder="https://..." class="flex-1 px-3 py-1.5 text-xs border border-[#ccc] rounded" />
+              <button id="addExternalImageBtn" class="px-3 py-1.5 bg-[#1e1e1e] text-white text-xs rounded cursor-pointer">Add URL</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="mediaTabLibrary" class="flex-1 flex overflow-hidden">
+          <div class="flex-1 p-4 overflow-y-auto">
+            <div class="flex items-center justify-between mb-4 gap-3">
+              <span class="text-xs text-[#757575]">Select an image to view details or insert</span>
+              <input id="mediaSearchInput" type="text" placeholder="Search media..." class="px-3 py-1.5 text-xs border border-[#ccc] rounded w-56" />
+            </div>
+            <div id="mediaGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3"></div>
+          </div>
+
+          <div class="w-72 bg-[#f8f9fa] border-l border-[#e0e0e0] p-4 overflow-y-auto text-xs space-y-3">
+            <div class="font-bold text-[11px] uppercase text-[#555]">Attachment Details</div>
+            <img id="attPreviewImg" src="" alt="" class="w-full h-32 object-cover rounded border border-[#ccc] bg-white" />
+            <div>
+              <label class="block text-[11px] text-[#555] mb-1">Alt Text</label>
+              <textarea id="attAltText" rows="2" class="w-full p-1.5 border border-[#ccc] rounded bg-white"></textarea>
+            </div>
+            <div>
+              <label class="block text-[11px] text-[#555] mb-1">Title</label>
+              <input id="attTitle" type="text" class="w-full p-1.5 border border-[#ccc] rounded bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-[#555] mb-1">Image Caption</label>
+              <textarea id="attCaption" rows="2" class="w-full p-1.5 border border-[#ccc] rounded bg-white"></textarea>
+            </div>
+            <div>
+              <label class="block text-[11px] text-[#555] mb-1">File URL</label>
+              <input id="attFileUrl" type="text" readonly class="w-full p-1.5 border border-[#ccc] rounded bg-[#eee] text-[11px]" />
+              <button id="copyAttUrlBtn" class="mt-1.5 px-2.5 py-1 border border-[#3858e9] text-[#3858e9] rounded text-[11px] cursor-pointer">Copy URL to clipboard</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-6 py-3 border-t border-[#e0e0e0] flex justify-end bg-white">
+          <button id="confirmMediaSelectBtn" class="px-5 py-2 bg-[#3858e9] hover:bg-[#2145e6] text-white text-xs font-medium rounded cursor-pointer">
+            Set featured image
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 5. MODAL: RANK MATH PREVIEW SNIPPET EDITOR ==================== -->
+    <div id="snippetEditorModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-2xl max-h-[88vh] rounded shadow-2xl flex flex-col overflow-hidden text-xs">
+        <div class="px-6 py-4 border-b border-[#e0e0e0] flex items-center justify-between">
+          <h2 class="text-base font-semibold text-[#1e1e1e]">Preview Snippet Editor</h2>
+          <button id="closeSnippetModalBtn" class="text-2xl text-[#757575] hover:text-[#1e1e1e] cursor-pointer">&times;</button>
+        </div>
+
+        <div class="px-6 border-b border-[#e0e0e0] flex gap-6">
+          <button data-snip-tab="general" class="snip-tab-btn py-3 border-b-2 border-[#0693e3] text-[#0693e3] font-semibold cursor-pointer">⚙ General</button>
+          <button data-snip-tab="social" class="snip-tab-btn py-3 text-[#555] hover:text-[#1e1e1e] cursor-pointer">🔗 Social</button>
+        </div>
+
+        <div id="snipTabGeneral" class="p-6 overflow-y-auto space-y-5">
+          <div class="p-4 bg-[#f8f9fa] rounded border border-[#e0e0e0] space-y-1">
+            <div class="text-[11px] text-[#202124]" id="modalSerpUrl">https://thecyberdefender.live/blog/post-slug</div>
+            <div class="text-base text-[#1a0dab] font-medium" id="modalSerpTitle">Post Title - TheCyberDefender</div>
+            <div class="text-xs text-[#4d5156]" id="modalSerpDesc">Meta description preview...</div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between">
+              <label class="font-bold text-[#1e1e1e]">Title</label>
+              <span id="modalTitleMeter" class="text-[#757575]">0 / 60</span>
+            </div>
+            <input id="modalSeoTitleInput" type="text" class="w-full p-2.5 border border-[#ccc] rounded" />
+            <div class="w-full h-1.5 bg-[#e0e0e0] rounded overflow-hidden"><div id="modalTitleBar" class="h-full bg-emerald-500 w-0 transition-all"></div></div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between">
+              <label class="font-bold text-[#1e1e1e]">Permalink</label>
+              <span id="modalSlugMeter" class="text-[#757575]">0 / 75</span>
+            </div>
+            <input id="modalSlugInput" type="text" class="w-full p-2.5 border border-[#ccc] rounded font-mono" />
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between">
+              <label class="font-bold text-[#1e1e1e]">Description</label>
+              <span id="modalDescMeter" class="text-[#757575]">0 / 160</span>
+            </div>
+            <textarea id="modalDescInput" rows="3" class="w-full p-2.5 border border-[#ccc] rounded"></textarea>
+            <div class="w-full h-1.5 bg-[#e0e0e0] rounded overflow-hidden"><div id="modalDescBar" class="h-full bg-emerald-500 w-0 transition-all"></div></div>
+          </div>
+        </div>
+
+        <div id="snipTabSocial" class="hidden p-6 overflow-y-auto space-y-4">
+          <div class="flex justify-center gap-2">
+            <button id="socialFbBtn" class="px-4 py-2 bg-[#3b5998] text-white rounded font-semibold cursor-pointer">f Facebook</button>
+            <button id="socialTwBtn" class="px-4 py-2 bg-[#f0f0f0] text-[#555] rounded font-semibold cursor-pointer">𝕏 Twitter</button>
+          </div>
+
+          <div class="max-w-md mx-auto border border-[#dadde1] rounded overflow-hidden bg-[#f2f3f5]">
+            <div id="socialCardImgBox" class="h-52 bg-[#26292c] flex flex-col items-center justify-center text-white text-center p-4">
+              <span class="font-bold text-sm">PLEASE UPLOAD IMAGE</span>
+              <span class="text-[11px] text-gray-400 mt-1">Recommended Size: 1200 x 628 px</span>
+            </div>
+            <img id="socialCardImgPreview" src="" alt="" class="hidden w-full h-52 object-cover" />
+            <div class="p-3 bg-[#f2f3f5] border-t border-[#dadde1]">
+              <div class="text-[10px] uppercase text-[#606770]">THECYBERDEFENDER.LIVE</div>
+              <div id="socialCardTitle" class="font-bold text-sm text-[#1d2129] mt-0.5">Post Title</div>
+              <div id="socialCardDesc" class="text-xs text-[#606770] line-clamp-1 mt-0.5">Social description...</div>
+            </div>
+          </div>
+
+          <div class="space-y-3 pt-2">
+            <button id="socialPickImgBtn" class="px-4 py-2 bg-[#0693e3] text-white rounded font-medium cursor-pointer">Add Image</button>
+            <div>
+              <label class="font-bold text-[#1e1e1e] block mb-1">Social Title</label>
+              <input id="socialTitleInput" type="text" class="w-full p-2 border border-[#ccc] rounded" />
+            </div>
+            <div>
+              <label class="font-bold text-[#1e1e1e] block mb-1">Social Description</label>
+              <textarea id="socialDescInput" rows="2" class="w-full p-2 border border-[#ccc] rounded"></textarea>
+            </div>
+            <label class="flex items-center gap-2 pt-1 cursor-pointer">
+              <input id="socialIconOverlayCheck" type="checkbox" class="accent-[#0693e3]" />
+              <span>Add icon overlay to thumbnail</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 6. MODAL: CTRL+K COMMAND PALETTE ==================== -->
+    <div id="commandPaletteModal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-start justify-center pt-24 p-4">
+      <div class="bg-white w-full max-w-lg rounded-lg shadow-2xl border border-[#ccc] overflow-hidden text-xs">
+        <input id="commandSearchInput" type="text" placeholder="Type a command or search all 160+ blocks..." class="w-full px-4 py-3.5 text-sm border-b border-[#e0e0e0] focus:outline-none" />
+        <div id="commandResultsList" class="max-h-64 overflow-y-auto divide-y divide-[#f0f0f0]"></div>
+      </div>
+    </div>
+
   </div>
 </Layout>
 
 <script>
-  const titleEl = document.getElementById('postTitle') as HTMLInputElement;
+  // ==================== COMPLETE 160+ WORDPRESS + JETPACK BLOCK LIBRARY ====================
+  function makeItems(category: string, icon: string, names: string[]) {
+    return names.map(name => ({
+      type: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
+      label: name,
+      icon,
+      desc: `${name} block (${category}).`
+    }));
+  }
+
+  const BLOCK_CATALOG: Record<string, { type: string; label: string; icon: string; desc: string }[]> = {
+    TEXT: [
+      { type: 'paragraph', label: 'Paragraph', icon: '¶', desc: 'Start with the basic building block of all narrative.' },
+      { type: 'heading-1', label: 'Heading 1', icon: 'H1', desc: 'Primary section heading.' },
+      { type: 'heading-2', label: 'Heading 2', icon: 'H2', desc: 'Introduce new sections and organize content.' },
+      { type: 'heading-3', label: 'Heading 3', icon: 'H3', desc: 'Sub-section heading for structured guides.' },
+      { type: 'heading-4', label: 'Heading 4', icon: 'H4', desc: 'Detailed topic subheading.' },
+      { type: 'heading-5', label: 'Heading 5', icon: 'H5', desc: 'Minor subheading.' },
+      { type: 'heading-6', label: 'Heading 6', icon: 'H6', desc: 'Smallest heading level.' },
+      { type: 'list', label: 'List', icon: '•', desc: 'Create a bulleted or numbered list.' },
+      { type: 'quote', label: 'Quote', icon: '❝', desc: 'Give quoted text visual emphasis.' },
+      { type: 'code', label: 'Code', icon: '</>', desc: 'Display code snippets that respect spacing.' },
+      { type: 'details', label: 'Details', icon: '▸', desc: 'Hide and show additional content in an accordion.' },
+      { type: 'math', label: 'Math', icon: '√x', desc: 'Display mathematical formulas and expressions.' },
+      { type: 'preformatted', label: 'Preformatted', icon: '▤', desc: 'Add text that respects your spacing and tabs.' },
+      { type: 'pullquote', label: 'Pullquote', icon: '❞', desc: 'Give special visual emphasis to a quote.' },
+      { type: 'table', label: 'Table', icon: '⊞', desc: 'Create structured data tables.' },
+      { type: 'poetry', label: 'Poetry', icon: '✒', desc: 'Insert poetry or verse using special spacing.' },
+      { type: 'classic', label: 'Classic', icon: '⌨', desc: 'Use the classic WordPress editor.' },
+      { type: 'ai-assistant', label: 'AI Assistant', icon: '✨', desc: 'Generate or refine content with AI.' },
+      { type: 'jetpack-ai-search', label: 'Jetpack AI Search', icon: '🤖', desc: 'Add AI-powered site search.' },
+      { type: 'writing-prompt', label: 'Writing Prompt', icon: '💡', desc: 'Insert a structured writing prompt.' },
+      { type: 'markdown', label: 'Markdown', icon: 'M↓', desc: 'Write raw Markdown syntax directly.' },
+      { type: 'syntaxhighlighter-code', label: 'SyntaxHighlighter Code', icon: '{ }', desc: 'Syntax-highlighted source code block.' }
+    ],
+    MEDIA: [
+      { type: 'image', label: 'Image', icon: '🖼', desc: 'Insert an image to make a visual statement.' },
+      ...makeItems('Media', '🎞', [
+        'Gallery', 'Audio', 'Cover', 'File', 'Media & Text', 'Playlist', 'Video',
+        'Icon', 'Image Compare', 'Slideshow', 'Story', 'Tiled Gallery', 'VideoPress',
+        'Video Playlist', 'Latest Videos Playlist', 'All Playlists', 'Collage',
+        'Masonry', 'Offset', 'Stacked'
+      ])
+    ],
+    DESIGN: [
+      { type: 'separator', label: 'Separator', icon: '—', desc: 'Create a break between ideas or sections.' },
+      { type: 'spacer', label: 'Spacer', icon: '↕', desc: 'Add white space between blocks.' },
+      { type: 'toc', label: 'Table of Contents', icon: '📑', desc: 'Auto-generate an outline from your headings.' },
+      ...makeItems('Design', '📐', [
+        'Accordion', 'Buttons', 'Columns', 'Group', 'Row', 'Stack', 'Grid',
+        'More', 'Page Break', 'Tabs', 'Layout Grid', 'Dynamic HR', 'Hero', 'Pricing Table'
+      ])
+    ],
+    WIDGETS: makeItems('Widgets', '🧩', [
+      'Archives', 'Calendar', 'Terms List', 'Categories List', 'Custom HTML',
+      'Latest Comments', 'Latest Posts', 'Page List', 'RSS', 'Search',
+      'Shortcode', 'Social Icons', 'Tag Cloud', 'Star Rating', 'Repeat Visitor',
+      'Gravatar Profile', 'Event Countdown', 'Timeline', 'Blog Posts', 'Content Carousel'
+    ]),
+    THEME: makeItems('Theme', '🎨', [
+      'Navigation', 'Site Logo', 'Site Title', 'Site Tagline', 'Query Loop',
+      'Avatar', 'Title', 'Excerpt', 'Featured Image', 'Author Name',
+      'Comments Count', 'Comments Link', 'Date', 'Post Date', 'Modified Date',
+      'Categories', 'Tags', 'Previous Post', 'Next Post', 'Time to Read',
+      'Word Count', 'Read More', 'Comments', 'Comments Form', 'Login/out',
+      'Term Count', 'Term Description', 'Term Name', 'Terms Query',
+      'Archive Title', 'Search Results Title', 'Post Type Label', 'Author Biography', 'Breadcrumbs'
+    ]),
+    EMBEDS: makeItems('Embeds', '🌐', [
+      'Embed', 'X Embed', 'YouTube Embed', 'SoundCloud Embed', 'Spotify Embed',
+      'Flickr Embed', 'Vimeo Embed', 'Animoto Embed', 'Cloudup Embed', 'Crowdsignal Embed',
+      'Dailymotion Embed', 'Issuu Embed', 'Kickstarter Embed', 'Mixcloud Embed',
+      'Pocket Casts Embed', 'Reddit Embed', 'ReverbNation Embed', 'Scribd Embed',
+      'SmugMug Embed', 'Speaker Deck Embed', 'TikTok Embed', 'TED Embed',
+      'Tumblr Embed', 'WordPress.tv Embed', 'Amazon Kindle Embed', 'Pinterest Embed',
+      'Wolfram Embed', 'Bluesky Embed', 'Facebook Embed', 'Instagram Embed',
+      'Loom', 'SmartFrame', 'Descript', 'Eventbrite Checkout', 'GIF',
+      'Google Calendar', 'Latest Instagram Posts', 'Map', 'Podcast Player',
+      'Related Posts', 'Sharing Buttons', 'Top Posts & Pages', 'Goodreads', 'Podcast Episode'
+    ]),
+    FEEDBACK: makeItems('Feedback', '📊', [
+      'Poll', 'Vote', 'Applause', 'Measure NPS', 'Feedback Button', 'Survey', 'Quiz'
+    ]),
+    FORMS: makeItems('Forms', '📝', [
+      'Form', 'Contact Form', 'RSVP Form', 'Registration Form', 'Appointment Form',
+      'Feedback Form', 'Checkbox', 'Terms consent', 'Date picker', 'Dropdown field',
+      'Hidden field', 'Email field', 'Multiple choice (checkbox)', 'Name field',
+      'First name', 'Last name', 'Number input field', 'Single choice (radio)',
+      'Text input field', 'Website field', 'Phone number field', 'Multi-line text field',
+      'Time input field', 'File upload field', 'Stars rating field', 'Hearts rating field',
+      'Slider field', 'Image Select Field'
+    ]),
+    EARN: makeItems('Earn', '💳', [
+      'Donations Form', 'Tips', 'OpenTable', 'Paid Content', 'Tock',
+      'Payments', 'Payment Buttons', 'Paywall', 'PayPal Payment Buttons'
+    ]),
+    GROW: makeItems('Grow', '🚀', [
+      'Subscribe', 'Business Hours', 'Calendly', 'Contact Info', 'Like',
+      'Mailchimp', 'WhatsApp Button', 'Subscriber Login', 'Blogroll',
+      'Nextdoor', 'Blog Stats', 'Zoom Scheduler', 'Click to Tweet', 'Logos'
+    ])
+  };
+
+  interface BlockItem {
+    id: string;
+    type: string;
+    content: string;
+    alt?: string;
+    url?: string;
+    fontSize?: string;
+    textColor?: string;
+    bgColor?: string;
+    anchor?: string;
+    cssClass?: string;
+  }
+
+  // ==================== EDITOR STATE ====================
+  let blocks: BlockItem[] = [
+    { id: crypto.randomUUID(), type: 'paragraph', content: '' }
+  ];
+  let selectedBlockId: string = blocks[0].id;
+  let undoStack: string[] = [];
+  let redoStack: string[] = [];
+  let featuredImageUrl = '';
+  let postTags: string[] = [];
+  let mediaModalTarget: 'featured' | 'block' | 'social' = 'featured';
+  let selectedMediaItem = {
+    url: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&q=80',
+    title: 'Cybersecurity Matrix Banner',
+    alt: 'Cybersecurity operations center interface',
+    caption: ''
+  };
+
+  const mediaLibraryItems = [
+    selectedMediaItem,
+    {
+      url: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1200&q=80',
+      title: 'Binary Threat Stream',
+      alt: 'Encrypted binary matrix stream',
+      caption: ''
+    },
+    {
+      url: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1200&q=80',
+      title: 'Zero Trust Architecture',
+      alt: 'Digital security shield lock',
+      caption: ''
+    }
+  ];
+
+  // ==================== DOM REFERENCES ====================
+  const titleEl = document.getElementById('postTitle') as HTMLTextAreaElement;
   const slugEl = document.getElementById('postSlug') as HTMLInputElement;
+  const authorEl = document.getElementById('postAuthor') as HTMLInputElement;
   const tagEl = document.getElementById('postTag') as HTMLInputElement;
   const dateEl = document.getElementById('postDate') as HTMLInputElement;
   const descEl = document.getElementById('postDesc') as HTMLTextAreaElement;
-  const contentEl = document.getElementById('postContent') as HTMLTextAreaElement;
+  const seoTitleEl = document.getElementById('seoTitleInput') as HTMLTextAreaElement;
   const kwEl = document.getElementById('focusKeyword') as HTMLInputElement;
-
-  const scoreVal = document.getElementById('scoreVal');
-  const scoreBox = document.getElementById('scoreBox');
-  const scoreLabel = document.getElementById('scoreLabel');
-  const wordCountLive = document.getElementById('wordCountLive');
+  const blocksContainer = document.getElementById('blocksContainer')!;
+  const editorCanvasArea = document.getElementById('editorCanvasArea')!;
+  const floatingToolbar = document.getElementById('floatingToolbar')!;
+  const slashMenu = document.getElementById('slashMenu')!;
 
   const configToggleBtn = document.getElementById('configToggleBtn');
   const configDrawer = document.getElementById('configDrawer');
   const ghTokenEl = document.getElementById('ghToken') as HTMLInputElement;
   const ghOwnerEl = document.getElementById('ghOwner') as HTMLInputElement;
   const ghRepoEl = document.getElementById('ghRepo') as HTMLInputElement;
-
   const publishBtn = document.getElementById('publishBtn');
   const publishBtnText = document.getElementById('publishBtnText');
 
-  // Load saved credentials
+  // ==================== DYNAMIC TOOLBAR POSITIONING ====================
+ function positionFloatingToolbar() {
+    const activeWrapper = blocksContainer.querySelector(`[data-block-id="${selectedBlockId}"]`) as HTMLElement;
+    if (!activeWrapper || !editorCanvasArea) {
+      floatingToolbar.classList.add('hidden');
+      return;
+    }
+
+    const canvasRect = editorCanvasArea.getBoundingClientRect();
+    const blockRect = activeWrapper.getBoundingClientRect();
+
+    // Hide the toolbar if the block is scrolled outside the editor canvas box
+    if (blockRect.bottom < canvasRect.top || blockRect.top > canvasRect.bottom) {
+      floatingToolbar.classList.add('hidden');
+      return;
+    }
+
+    const top = blockRect.top - canvasRect.top + editorCanvasArea.scrollTop - 44;
+    const left = blockRect.left - canvasRect.left + editorCanvasArea.scrollLeft;
+
+    floatingToolbar.classList.remove('hidden');
+    floatingToolbar.style.top = `${Math.max(8, top)}px`;
+    floatingToolbar.style.left = `${Math.max(8, left)}px`;
+  }
+
+  editorCanvasArea?.addEventListener('scroll', positionFloatingToolbar);
+  window.addEventListener('resize', positionFloatingToolbar);
+
+  // ==================== HISTORY / UNDO-REDO ====================
+  function pushHistory() {
+    undoStack.push(JSON.stringify(blocks));
+    if (undoStack.length > 40) undoStack.shift();
+    redoStack = [];
+  }
+
+  document.getElementById('undoBtn')?.addEventListener('click', () => {
+    if (!undoStack.length) return;
+    redoStack.push(JSON.stringify(blocks));
+    blocks = JSON.parse(undoStack.pop()!);
+    renderBlocks();
+  });
+
+  document.getElementById('redoBtn')?.addEventListener('click', () => {
+    if (!redoStack.length) return;
+    undoStack.push(JSON.stringify(blocks));
+    blocks = JSON.parse(redoStack.pop()!);
+    renderBlocks();
+  });
+
+  // ==================== BLOCK RENDERING ENGINE ====================
+  function getBlockMeta(type: string) {
+    for (const cat of Object.values(BLOCK_CATALOG)) {
+      const found = cat.find(b => b.type === type);
+      if (found) return found;
+    }
+    return { type, label: type.replace(/-/g, ' '), icon: '¶', desc: 'Block element.' };
+  }
+
+  function renderBlocks() {
+    blocksContainer.innerHTML = '';
+
+    blocks.forEach((block, index) => {
+      const isSelected = block.id === selectedBlockId;
+      const wrapper = document.createElement('div');
+      wrapper.className = `group relative rounded px-2 py-1.5 transition-all ${isSelected ? 'ring-1 ring-[#3858e9]/60 bg-[#f8faff]/50' : 'hover:bg-[#fafafa]'}`;
+      wrapper.dataset.blockId = block.id;
+
+      wrapper.addEventListener('click', () => {
+        selectedBlockId = block.id;
+        updateSelectedBlockUI();
+      });
+
+      const styleAttr = `color: ${block.textColor || '#1e1e1e'}; background-color: ${block.bgColor && block.bgColor !== '#ffffff' ? block.bgColor : 'transparent'};`;
+
+      if (block.type === 'separator' || block.type === 'dynamic-hr') {
+        wrapper.innerHTML = `<hr class="my-4 border-t-2 border-[#ccc]" />`;
+      } else if (block.type === 'spacer') {
+        wrapper.innerHTML = `<div class="h-12 bg-[#f8f9fa] border border-dashed border-[#ccc] flex items-center justify-center text-[11px] text-[#757575]">Spacer Block (48px)</div>`;
+      } else if (block.type === 'image') {
+        wrapper.innerHTML = block.url
+          ? `<figure class="my-2"><img src="${block.url}" alt="${block.alt || ''}" class="max-h-96 rounded border border-[#e0e0e0]" /><figcaption class="text-xs text-[#757575] mt-1">${block.alt || 'Image block'}</figcaption></figure>`
+          : `<div class="p-6 border border-dashed border-[#949494] bg-[#f8f9fa] rounded text-center space-y-2">
+               <div class="text-xs font-medium text-[#1e1e1e]">🖼 Image Block</div>
+               <button type="button" class="open-block-media-btn px-3 py-1.5 bg-[#3858e9] text-white text-xs rounded cursor-pointer">Select from Media Library</button>
+             </div>`;
+        wrapper.querySelector('.open-block-media-btn')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectedBlockId = block.id;
+          openMediaModal('block');
+        });
+      } else if (block.type === 'toc') {
+        const headings = blocks.filter(b => b.type.startsWith('heading'));
+        const items = headings.length
+          ? headings.map(h => `<li class="text-[#3858e9] underline">${h.content || 'Untitled Heading'}</li>`).join('')
+          : '<li class="text-[#757575]">Add H2/H3 headings to populate Table of Contents...</li>';
+        wrapper.innerHTML = `<div class="p-4 bg-[#f8f9fa] border border-[#e0e0e0] rounded text-xs space-y-1.5"><strong class="block text-[#1e1e1e]">📑 Table of Contents</strong><ul class="list-disc pl-5 space-y-1">${items}</ul></div>`;
+      } else {
+        const meta = getBlockMeta(block.type);
+        if (block.type !== 'paragraph' && !block.type.startsWith('heading')) {
+          const badge = document.createElement('div');
+          badge.className = 'text-[10px] font-mono uppercase text-[#757575] mb-1';
+          badge.innerText = `${meta.icon} ${meta.label}`;
+          wrapper.appendChild(badge);
+        }
+
+        const ta = document.createElement('textarea');
+        ta.rows = ['code', 'syntaxhighlighter-code', 'table', 'list'].includes(block.type) ? 4 : 1;
+        ta.value = block.content;
+        ta.style.cssText = styleAttr;
+
+        let typeClasses = `w-full resize-none overflow-hidden bg-transparent focus:outline-none leading-relaxed ${block.fontSize || 'text-base'}`;
+        if (block.type === 'heading-1') { typeClasses = 'w-full resize-none overflow-hidden bg-transparent focus:outline-none text-3xl font-bold text-[#1e1e1e] mt-4'; ta.placeholder = 'Heading 1'; }
+        else if (block.type === 'heading-2') { typeClasses = 'w-full resize-none overflow-hidden bg-transparent focus:outline-none text-2xl font-bold text-[#1e1e1e] mt-4'; ta.placeholder = 'Heading 2'; }
+        else if (block.type === 'heading-3') { typeClasses = 'w-full resize-none overflow-hidden bg-transparent focus:outline-none text-xl font-bold text-[#1e1e1e] mt-3'; ta.placeholder = 'Heading 3'; }
+        else if (block.type === 'heading-4' || block.type === 'heading-5' || block.type === 'heading-6') {
+          typeClasses = 'w-full resize-none overflow-hidden bg-transparent focus:outline-none text-lg font-semibold text-[#1e1e1e] mt-2';
+          ta.placeholder = meta.label;
+        } else if (['code', 'syntaxhighlighter-code', 'preformatted', 'custom-html'].includes(block.type)) {
+          typeClasses = 'w-full resize-y bg-[#1e1e1e] text-emerald-400 font-mono text-xs p-3 rounded focus:outline-none';
+          ta.placeholder = block.type === 'custom-html' ? '<div>Custom HTML...</div>' : '// Paste code or terminal output...';
+        } else if (block.type === 'quote' || block.type === 'pullquote') {
+          typeClasses = 'w-full resize-none overflow-hidden bg-transparent border-l-4 border-[#1e1e1e] pl-4 italic text-base text-[#333] focus:outline-none';
+          ta.placeholder = 'Write quote...';
+        } else if (block.type === 'list') {
+          ta.placeholder = '- First item\n- Second item';
+        } else if (block.type === 'table') {
+          ta.placeholder = '| Indicator | Type | Severity |\n| --- | --- | --- |\n| 192.168.1.1 | IPv4 | High |';
+        } else {
+          ta.placeholder = block.type === 'paragraph' ? 'Type / to choose a block' : `Enter ${meta.label} content or URL...`;
+        }
+
+        ta.className = typeClasses;
+
+        const autoResize = () => {
+          if (!['code', 'syntaxhighlighter-code', 'table', 'list'].includes(block.type)) {
+            ta.style.height = 'auto';
+            ta.style.height = ta.scrollHeight + 'px';
+          }
+          positionFloatingToolbar();
+        };
+        setTimeout(autoResize, 0);
+
+        ta.addEventListener('focus', () => {
+          selectedBlockId = block.id;
+          updateSelectedBlockUI();
+        });
+
+        ta.addEventListener('input', () => {
+          block.content = ta.value;
+          autoResize();
+          handleSlashTrigger(ta, block);
+          audit();
+          updateOutline();
+        });
+
+        ta.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey && !['code', 'syntaxhighlighter-code', 'preformatted', 'custom-html', 'list', 'table'].includes(block.type)) {
+            if (!slashMenu.classList.contains('hidden')) return;
+            e.preventDefault();
+            pushHistory();
+            const newBlock: BlockItem = { id: crypto.randomUUID(), type: 'paragraph', content: '' };
+            blocks.splice(index + 1, 0, newBlock);
+            selectedBlockId = newBlock.id;
+            renderBlocks();
+            setTimeout(() => {
+              const nextTa = blocksContainer.querySelector(`[data-block-id="${newBlock.id}"] textarea`) as HTMLTextAreaElement;
+              nextTa?.focus();
+            }, 10);
+          } else if (e.key === 'Backspace' && ta.value === '' && blocks.length > 1) {
+            e.preventDefault();
+            pushHistory();
+            const prevBlock = blocks[Math.max(0, index - 1)];
+            blocks.splice(index, 1);
+            selectedBlockId = prevBlock.id;
+            renderBlocks();
+          }
+        });
+
+        wrapper.appendChild(ta);
+      }
+
+      blocksContainer.appendChild(wrapper);
+    });
+
+    updateSelectedBlockUI();
+    updateOutline();
+    audit();
+  }
+
+  function updateSelectedBlockUI() {
+    const block = blocks.find(b => b.id === selectedBlockId);
+    if (!block) {
+      floatingToolbar.classList.add('hidden');
+      return;
+    }
+    const meta = getBlockMeta(block.type);
+    document.getElementById('toolbarBlockType')!.innerText = `${meta.icon} ${meta.label}`;
+    document.getElementById('canvasBreadcrumb')!.innerText = `Post › ${meta.label}`;
+
+    document.getElementById('selectedBlockHeader')!.innerText = `${meta.icon} ${meta.label}`;
+    document.getElementById('selectedBlockDesc')!.innerText = meta.desc;
+
+    const imgSettings = document.getElementById('blockImageSettings')!;
+    if (block.type === 'image') {
+      imgSettings.classList.remove('hidden');
+      (document.getElementById('blockImgAltInput') as HTMLTextAreaElement).value = block.alt || '';
+    } else {
+      imgSettings.classList.add('hidden');
+    }
+
+    (document.getElementById('blockAnchorInput') as HTMLInputElement).value = block.anchor || '';
+    (document.getElementById('blockCssClassInput') as HTMLInputElement).value = block.cssClass || '';
+
+    // Highlight active wrapper ring and position toolbar right above it
+    blocksContainer.querySelectorAll('[data-block-id]').forEach(el => {
+      const active = (el as HTMLElement).dataset.blockId === selectedBlockId;
+      el.className = `group relative rounded px-2 py-1.5 transition-all ${active ? 'ring-1 ring-[#3858e9]/60 bg-[#f8faff]/50' : 'hover:bg-[#fafafa]'}`;
+    });
+    positionFloatingToolbar();
+  }
+
+  // ==================== SLASH (/) COMMAND MENU ====================
+  function handleSlashTrigger(ta: HTMLTextAreaElement, block: BlockItem) {
+    if (ta.value.startsWith('/')) {
+      const query = ta.value.slice(1).toLowerCase();
+      const allBlocks = Object.values(BLOCK_CATALOG).flat();
+      const matches = allBlocks.filter(b => b.label.toLowerCase().includes(query) || b.type.includes(query));
+
+      const rect = ta.getBoundingClientRect();
+      slashMenu.style.left = `${rect.left}px`;
+      slashMenu.style.top = `${Math.min(window.innerHeight - 290, rect.bottom + 6)}px`;
+      slashMenu.innerHTML = matches.length
+        ? matches.map(m => `<button type="button" data-slash-type="${m.type}" class="w-full px-3 py-2 text-left hover:bg-[#3858e9] hover:text-white flex items-center gap-2.5 cursor-pointer"><span class="w-5 text-center font-bold">${m.icon}</span><span>${m.label}</span></button>`).join('')
+        : `<div class="px-3 py-2 text-[#757575]">No matching blocks</div>`;
+
+      slashMenu.querySelectorAll('[data-slash-type]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          pushHistory();
+          block.type = (btn as HTMLElement).dataset.slashType!;
+          block.content = '';
+          slashMenu.classList.add('hidden');
+          renderBlocks();
+        });
+      });
+
+      slashMenu.classList.remove('hidden');
+    } else {
+      slashMenu.classList.add('hidden');
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!slashMenu.contains(e.target as Node)) slashMenu.classList.add('hidden');
+  });
+
+  // ==================== LEFT INSERTER DRAWER & FULL CATALOG ====================
+  function renderBlockCatalog(filter = '') {
+    const container = document.getElementById('blockCatalogContainer')!;
+    container.innerHTML = '';
+    const q = filter.toLowerCase();
+
+    for (const [catName, items] of Object.entries(BLOCK_CATALOG)) {
+      const filtered = items.filter(i => i.label.toLowerCase().includes(q));
+      if (!filtered.length) continue;
+
+      const sec = document.createElement('div');
+      sec.innerHTML = `<div class="text-[10px] font-bold uppercase tracking-wider text-[#757575] mb-2 border-b border-[#f0f0f0] pb-1">${catName} (${filtered.length})</div>`;
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-3 gap-1.5';
+
+      filtered.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'p-2 rounded hover:bg-[#f0f0f0] flex flex-col items-center justify-center text-center gap-1.5 text-[11px] text-[#1e1e1e] transition-colors cursor-pointer';
+        btn.innerHTML = `<span class="text-base">${item.icon}</span><span class="leading-tight break-words w-full">${item.label}</span>`;
+        btn.addEventListener('click', () => {
+          insertNewBlock(item.type);
+        });
+        grid.appendChild(btn);
+      });
+
+      sec.appendChild(grid);
+      container.appendChild(sec);
+    }
+  }
+
+  function insertNewBlock(type: string) {
+    pushHistory();
+    const newBlock: BlockItem = { id: crypto.randomUUID(), type, content: '' };
+    const idx = blocks.findIndex(b => b.id === selectedBlockId);
+    blocks.splice(idx >= 0 ? idx + 1 : blocks.length, 0, newBlock);
+    selectedBlockId = newBlock.id;
+    renderBlocks();
+    if (type === 'image') openMediaModal('block');
+  }
+
+  renderBlockCatalog();
+
+  (document.getElementById('blockSearchInput') as HTMLInputElement)?.addEventListener('input', (e) => {
+    renderBlockCatalog((e.target as HTMLInputElement).value);
+  });
+
+  const leftDrawer = document.getElementById('leftInserterDrawer')!;
+  function toggleLeftDrawer(forceOpen?: boolean) {
+    const isHidden = leftDrawer.classList.contains('hidden');
+    const shouldOpen = forceOpen !== undefined ? forceOpen : isHidden;
+    leftDrawer.classList.toggle('hidden', !shouldOpen);
+    document.getElementById('inserterIconPlus')!.classList.toggle('hidden', shouldOpen);
+    document.getElementById('inserterIconClose')!.classList.toggle('hidden', !shouldOpen);
+    setTimeout(positionFloatingToolbar, 20);
+  }
+
+  document.getElementById('toggleInserterBtn')?.addEventListener('click', () => toggleLeftDrawer());
+  document.getElementById('inlinePlusBtn')?.addEventListener('click', () => toggleLeftDrawer(true));
+  document.getElementById('closeInserterBtn')?.addEventListener('click', () => toggleLeftDrawer(false));
+  document.getElementById('outlineBtn')?.addEventListener('click', () => {
+    toggleLeftDrawer(true);
+    switchInserterTab('outline');
+  });
+
+  function switchInserterTab(tab: string) {
+    document.querySelectorAll('.inserter-tab').forEach(b => {
+      const active = (b as HTMLElement).dataset.inserterTab === tab;
+      b.className = `inserter-tab px-3 py-2.5 text-xs cursor-pointer ${active ? 'font-semibold border-b-2 border-[#3858e9] text-[#1e1e1e]' : 'font-medium text-[#555]'}`;
+    });
+    document.getElementById('inserterTabBlocks')!.classList.toggle('hidden', tab !== 'blocks');
+    document.getElementById('inserterTabPatterns')!.classList.toggle('hidden', tab !== 'patterns');
+    document.getElementById('inserterTabOutline')!.classList.toggle('hidden', tab !== 'outline');
+  }
+
+  document.querySelectorAll('.inserter-tab').forEach(btn => {
+    btn.addEventListener('click', () => switchInserterTab((btn as HTMLElement).dataset.inserterTab!));
+  });
+
+  document.querySelectorAll('.pattern-insert-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      pushHistory();
+      const pat = (btn as HTMLElement).dataset.pattern;
+      if (pat === 'threat-brief') {
+        blocks.push(
+          { id: crypto.randomUUID(), type: 'heading-2', content: 'Executive Summary' },
+          { id: crypto.randomUUID(), type: 'paragraph', content: 'Overview of the threat actor campaign, targeted infrastructure, and immediate operational impact.' },
+          { id: crypto.randomUUID(), type: 'heading-2', content: 'Indicators of Compromise (IOCs)' },
+          { id: crypto.randomUUID(), type: 'table', content: '| Indicator | Type | Confidence |\n| --- | --- | --- |\n| malicious-domain.com | Domain | High |' },
+          { id: crypto.randomUUID(), type: 'heading-2', content: 'Defensive Remediation' },
+          { id: crypto.randomUUID(), type: 'list', content: '- Block associated C2 domains at perimeter DNS\n- Enforce phishing-resistant MFA across privileged accounts' }
+        );
+      } else {
+        blocks.push(
+          { id: crypto.randomUUID(), type: 'toc', content: '' },
+          { id: crypto.randomUUID(), type: 'heading-2', content: 'Prerequisites & Threat Model' },
+          { id: crypto.randomUUID(), type: 'paragraph', content: 'Detail the security baseline before applying hardening controls.' },
+          { id: crypto.randomUUID(), type: 'heading-2', content: 'Step 1: Harden Configuration' },
+          { id: crypto.randomUUID(), type: 'code', content: 'sudo ufw default deny incoming\nsudo ufw enable' }
+        );
+      }
+      renderBlocks();
+      toggleLeftDrawer(false);
+    });
+  });
+
+  function updateOutline() {
+    const fullText = serializeMarkdown();
+    const words = fullText.trim() ? fullText.trim().split(/\s+/).length : 0;
+    const headings = blocks.filter(b => b.type.startsWith('heading'));
+    document.getElementById('outlineWords')!.innerText = `${words}`;
+    document.getElementById('outlineBlocks')!.innerText = `${blocks.length}`;
+    document.getElementById('outlineHeadings')!.innerText = `${headings.length}`;
+    document.getElementById('wordCountLive')!.innerText = `${words} words`;
+
+    const tree = document.getElementById('outlineTree')!;
+    tree.innerHTML = blocks.map(b => {
+      const m = getBlockMeta(b.type);
+      return `<div class="px-2 py-1 rounded hover:bg-[#f0f0f0] truncate text-[11px]"><span class="text-[#757575] mr-1">${m.icon}</span> ${b.content || m.label}</div>`;
+    }).join('');
+  }
+
+  // ==================== FLOATING TOOLBAR & BLOCK INSPECTOR CONTROLS ====================
+  document.querySelectorAll('.toolbar-fmt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const block = blocks.find(b => b.id === selectedBlockId);
+      if (!block) return;
+      const cmd = (btn as HTMLElement).dataset.cmd;
+      pushHistory();
+      if (cmd === 'bold') block.content += ' **bold text**';
+      if (cmd === 'italic') block.content += ' *italic text*';
+      if (cmd === 'code') block.content += ' `code`';
+      if (cmd === 'link') block.content += ' [anchor text](https://thecyberdefender.live)';
+      renderBlocks();
+    });
+  });
+
+  document.querySelectorAll('.toolbar-move-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = blocks.findIndex(b => b.id === selectedBlockId);
+      if (idx < 0) return;
+      const dir = (btn as HTMLElement).dataset.move;
+      if (dir === 'up' && idx > 0) {
+        pushHistory();
+        [blocks[idx - 1], blocks[idx]] = [blocks[idx], blocks[idx - 1]];
+        renderBlocks();
+      } else if (dir === 'down' && idx < blocks.length - 1) {
+        pushHistory();
+        [blocks[idx + 1], blocks[idx]] = [blocks[idx], blocks[idx + 1]];
+        renderBlocks();
+      }
+    });
+  });
+
+  document.querySelectorAll('.toolbar-act-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = blocks.findIndex(b => b.id === selectedBlockId);
+      if (idx < 0) return;
+      const act = (btn as HTMLElement).dataset.action;
+      pushHistory();
+      if (act === 'duplicate') {
+        const copy = { ...blocks[idx], id: crypto.randomUUID() };
+        blocks.splice(idx + 1, 0, copy);
+        selectedBlockId = copy.id;
+      } else if (act === 'delete' && blocks.length > 1) {
+        blocks.splice(idx, 1);
+        selectedBlockId = blocks[Math.max(0, idx - 1)].id;
+      }
+      renderBlocks();
+    });
+  });
+
+  document.getElementById('appendParagraphBtn')?.addEventListener('click', () => insertNewBlock('paragraph'));
+
+  document.querySelectorAll('.block-size-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const block = blocks.find(b => b.id === selectedBlockId);
+      if (!block) return;
+      block.fontSize = (btn as HTMLElement).dataset.size;
+      document.querySelectorAll('.block-size-btn').forEach(b => b.className = 'block-size-btn py-1.5 hover:bg-[#f0f0f0] cursor-pointer');
+      btn.className = 'block-size-btn py-1.5 bg-[#1e1e1e] text-white cursor-pointer';
+      renderBlocks();
+    });
+  });
+
+  (document.getElementById('blockTextColorInput') as HTMLInputElement)?.addEventListener('input', (e) => {
+    const block = blocks.find(b => b.id === selectedBlockId);
+    if (block) { block.textColor = (e.target as HTMLInputElement).value; renderBlocks(); }
+  });
+
+  (document.getElementById('blockBgColorInput') as HTMLInputElement)?.addEventListener('input', (e) => {
+    const block = blocks.find(b => b.id === selectedBlockId);
+    if (block) { block.bgColor = (e.target as HTMLInputElement).value; renderBlocks(); }
+  });
+
+  (document.getElementById('blockImgAltInput') as HTMLTextAreaElement)?.addEventListener('input', (e) => {
+    const block = blocks.find(b => b.id === selectedBlockId);
+    if (block) { block.alt = (e.target as HTMLTextAreaElement).value; audit(); }
+  });
+
+  document.getElementById('blockReplaceImgBtn')?.addEventListener('click', () => openMediaModal('block'));
+
+  // ==================== RIGHT SIDEBAR TABS & RANK MATH SWITCHING ====================
+  const rightSidebar = document.getElementById('rightInspectorSidebar')!;
+  const gutenbergPanel = document.getElementById('gutenbergSidebarPanel')!;
+  const rankMathPanel = document.getElementById('rankMathSidebarPanel')!;
+
+  document.getElementById('toggleSidebarBtn')?.addEventListener('click', () => rightSidebar.classList.toggle('hidden'));
+  document.getElementById('closeSidebarBtn')?.addEventListener('click', () => rightSidebar.classList.add('hidden'));
+
+  document.getElementById('tabPostBtn')?.addEventListener('click', () => {
+    document.getElementById('tabPostBtn')!.className = 'px-4 py-3 text-xs font-semibold border-b-2 border-[#3858e9] text-[#1e1e1e] cursor-pointer';
+    document.getElementById('tabBlockBtn')!.className = 'px-4 py-3 text-xs font-medium text-[#555] hover:text-[#1e1e1e] cursor-pointer';
+    document.getElementById('postInspectorContent')!.classList.remove('hidden');
+    document.getElementById('blockInspectorContent')!.classList.add('hidden');
+  });
+
+  document.getElementById('tabBlockBtn')?.addEventListener('click', () => {
+    document.getElementById('tabBlockBtn')!.className = 'px-4 py-3 text-xs font-semibold border-b-2 border-[#3858e9] text-[#1e1e1e] cursor-pointer';
+    document.getElementById('tabPostBtn')!.className = 'px-4 py-3 text-xs font-medium text-[#555] hover:text-[#1e1e1e] cursor-pointer';
+    document.getElementById('blockInspectorContent')!.classList.remove('hidden');
+    document.getElementById('postInspectorContent')!.classList.add('hidden');
+  });
+
+  document.getElementById('openRankMathBtn')?.addEventListener('click', () => {
+    rightSidebar.classList.remove('hidden');
+    gutenbergPanel.classList.add('hidden');
+    rankMathPanel.classList.remove('hidden');
+  });
+
+  document.getElementById('closeRankMathBtn')?.addEventListener('click', () => {
+    rankMathPanel.classList.add('hidden');
+    gutenbergPanel.classList.remove('hidden');
+  });
+
+  document.querySelectorAll('.rm-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = (btn as HTMLElement).dataset.rmTab!;
+      document.querySelectorAll('.rm-tab-btn').forEach(b => {
+        const active = (b as HTMLElement).dataset.rmTab === tab;
+        b.className = `rm-tab-btn py-2.5 cursor-pointer ${active ? 'border-b-2 border-[#0693e3] text-[#0693e3] font-semibold' : 'text-[#555]'}`;
+      });
+      document.getElementById('rmTabGeneral')!.classList.toggle('hidden', tab !== 'general');
+      document.getElementById('rmTabAdvanced')!.classList.toggle('hidden', tab !== 'advanced');
+      document.getElementById('rmTabSchema')!.classList.toggle('hidden', tab !== 'schema');
+      document.getElementById('rmTabSocial')!.classList.toggle('hidden', tab !== 'social');
+    });
+  });
+
+  // Categories & Tags
+  document.querySelectorAll('input[name="postCatRadio"]').forEach(r => {
+    r.addEventListener('change', (e) => {
+      tagEl.value = (e.target as HTMLInputElement).value;
+    });
+  });
+
+  document.getElementById('showNewCatBtn')?.addEventListener('click', () => {
+    document.getElementById('newCatBox')!.classList.toggle('hidden');
+  });
+
+  document.getElementById('addNewCatBtn')?.addEventListener('click', () => {
+    const val = (document.getElementById('newCatInput') as HTMLInputElement).value.trim();
+    if (!val) return;
+    const label = document.createElement('label');
+    label.className = 'flex items-center gap-2 cursor-pointer';
+    label.innerHTML = `<input type="radio" name="postCatRadio" value="${val}" checked class="accent-[#3858e9]" /> ${val}`;
+    label.querySelector('input')!.addEventListener('change', () => { tagEl.value = val; });
+    document.getElementById('categoriesList')!.appendChild(label);
+    tagEl.value = val;
+    (document.getElementById('newCatInput') as HTMLInputElement).value = '';
+  });
+
+  const tagInputEl = document.getElementById('tagInput') as HTMLInputElement;
+  tagInputEl?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      const t = tagInputEl.value.replace(/,/g, '').trim();
+      if (t && !postTags.includes(t)) {
+        postTags.push(t);
+        renderTagsChips();
+      }
+      tagInputEl.value = '';
+    }
+  });
+
+  function renderTagsChips() {
+    const box = document.getElementById('tagsChipsContainer')!;
+    box.innerHTML = postTags.map((t, i) => `<span class="px-2 py-0.5 bg-[#f0f0f0] rounded-full text-[11px] flex items-center gap-1">${t} <button type="button" data-rm-tag="${i}" class="text-[#757575] hover:text-black cursor-pointer">&times;</button></span>`).join('');
+    box.querySelectorAll('[data-rm-tag]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        postTags.splice(Number((btn as HTMLElement).dataset.rmTag), 1);
+        renderTagsChips();
+      });
+    });
+  }
+
+  const excerptSlider = document.getElementById('excerptLenSlider') as HTMLInputElement;
+  excerptSlider?.addEventListener('input', () => {
+    document.getElementById('excerptLenVal')!.innerText = excerptSlider.value;
+  });
+
+  document.getElementById('autoGenerateExcerptBtn')?.addEventListener('click', () => {
+    const words = serializeMarkdown().replace(/[#*`>\-|]/g, '').trim().split(/\s+/);
+    const limit = Number(excerptSlider.value) || 50;
+    (document.getElementById('postExcerpt') as HTMLTextAreaElement).value = words.slice(0, limit).join(' ') + (words.length > limit ? '...' : '');
+  });
+
+  // ==================== MEDIA LIBRARY MODAL & GITHUB UPLOAD ====================
+  const mediaModal = document.getElementById('mediaLibraryModal')!;
+
+  function openMediaModal(target: 'featured' | 'block' | 'social') {
+    mediaModalTarget = target;
+    document.getElementById('confirmMediaSelectBtn')!.innerText =
+      target === 'featured' ? 'Set featured image' : target === 'social' ? 'Use for Social Card' : 'Insert into Post';
+    renderMediaGrid();
+    mediaModal.classList.remove('hidden');
+  }
+
+  function renderMediaGrid(filter = '') {
+    const grid = document.getElementById('mediaGrid')!;
+    const filtered = mediaLibraryItems.filter(m => m.title.toLowerCase().includes(filter.toLowerCase()));
+    grid.innerHTML = filtered.map((item, idx) => `
+      <div data-media-idx="${idx}" class="media-grid-item cursor-pointer rounded border-2 overflow-hidden ${item.url === selectedMediaItem.url ? 'border-[#3858e9]' : 'border-transparent'}">
+        <img src="${item.url}" alt="${item.alt}" class="w-full h-24 object-cover" />
+        <div class="p-1 text-[10px] truncate bg-[#f8f9fa]">${item.title}</div>
+      </div>
+    `).join('');
+
+    grid.querySelectorAll('.media-grid-item').forEach(card => {
+      card.addEventListener('click', () => {
+        selectedMediaItem = filtered[Number((card as HTMLElement).dataset.mediaIdx)];
+        syncAttachmentDetails();
+        renderMediaGrid(filter);
+      });
+    });
+    syncAttachmentDetails();
+  }
+
+  function syncAttachmentDetails() {
+    (document.getElementById('attPreviewImg') as HTMLImageElement).src = selectedMediaItem.url;
+    (document.getElementById('attAltText') as HTMLTextAreaElement).value = selectedMediaItem.alt;
+    (document.getElementById('attTitle') as HTMLInputElement).value = selectedMediaItem.title;
+    (document.getElementById('attCaption') as HTMLTextAreaElement).value = selectedMediaItem.caption;
+    (document.getElementById('attFileUrl') as HTMLInputElement).value = selectedMediaItem.url;
+  }
+
+  document.getElementById('featuredImagePlaceholder')?.addEventListener('click', () => openMediaModal('featured'));
+  document.getElementById('replaceFeaturedBtn')?.addEventListener('click', () => openMediaModal('featured'));
+  document.getElementById('socialPickImgBtn')?.addEventListener('click', () => openMediaModal('social'));
+  document.getElementById('closeMediaModalBtn')?.addEventListener('click', () => mediaModal.classList.add('hidden'));
+
+  document.querySelectorAll('.media-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = (btn as HTMLElement).dataset.mediaTab!;
+      document.querySelectorAll('.media-tab-btn').forEach(b => {
+        const active = (b as HTMLElement).dataset.mediaTab === tab;
+        b.className = `media-tab-btn py-2.5 cursor-pointer ${active ? 'border-b-2 border-[#3858e9] font-semibold text-[#1e1e1e]' : 'text-[#555]'}`;
+      });
+      document.getElementById('mediaTabUpload')!.classList.toggle('hidden', tab !== 'upload');
+      document.getElementById('mediaTabLibrary')!.classList.toggle('hidden', tab !== 'library');
+    });
+  });
+
+  document.getElementById('addExternalImageBtn')?.addEventListener('click', () => {
+    const url = (document.getElementById('externalImageUrlInput') as HTMLInputElement).value.trim();
+    if (!url) return;
+    selectedMediaItem = { url, title: 'External Image', alt: '', caption: '' };
+    mediaLibraryItems.unshift(selectedMediaItem);
+    renderMediaGrid();
+    (document.querySelector('[data-media-tab="library"]') as HTMLElement).click();
+  });
+
+  (document.getElementById('mediaFileUploadInput') as HTMLInputElement)?.addEventListener('change', async (e) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    const statusEl = document.getElementById('mediaUploadStatus')!;
+    const token = ghTokenEl.value.trim();
+    const owner = ghOwnerEl.value.trim();
+    const repo = ghRepoEl.value.trim();
+
+    if (!token || !owner || !repo) {
+      statusEl.innerText = 'Configure GitHub Sync Settings first to upload files directly to repo.';
+      return;
+    }
+
+    statusEl.innerText = `Uploading ${file.name} to GitHub...`;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const base64 = (reader.result as string).split(',')[1];
+        const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '')}`;
+        const path = `public/images/${safeName}`;
+        const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
+          method: 'PUT',
+          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: `Upload media: ${safeName}`, content: base64 })
+        });
+        if (!res.ok) throw new Error('GitHub upload failed');
+        const publicUrl = `/images/${safeName}`;
+        selectedMediaItem = { url: publicUrl, title: file.name, alt: file.name, caption: '' };
+        mediaLibraryItems.unshift(selectedMediaItem);
+        statusEl.innerText = 'Uploaded!';
+        renderMediaGrid();
+        (document.querySelector('[data-media-tab="library"]') as HTMLElement).click();
+      } catch (err: any) {
+        statusEl.innerText = err.message;
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('copyAttUrlBtn')?.addEventListener('click', () => {
+    navigator.clipboard.writeText(selectedMediaItem.url);
+  });
+
+  document.getElementById('confirmMediaSelectBtn')?.addEventListener('click', () => {
+    selectedMediaItem.alt = (document.getElementById('attAltText') as HTMLTextAreaElement).value;
+    selectedMediaItem.title = (document.getElementById('attTitle') as HTMLInputElement).value;
+
+    if (mediaModalTarget === 'featured') {
+      featuredImageUrl = selectedMediaItem.url;
+      document.getElementById('featuredImagePlaceholder')!.classList.add('hidden');
+      document.getElementById('featuredImageBox')!.classList.remove('hidden');
+      (document.getElementById('sidebarFeaturedThumb') as HTMLImageElement).src = featuredImageUrl;
+      document.getElementById('canvasFeaturedPreview')!.classList.remove('hidden');
+      (document.getElementById('canvasFeaturedImg') as HTMLImageElement).src = featuredImageUrl;
+    } else if (mediaModalTarget === 'block') {
+      const block = blocks.find(b => b.id === selectedBlockId);
+      if (block) {
+        block.url = selectedMediaItem.url;
+        block.alt = selectedMediaItem.alt;
+        renderBlocks();
+      }
+    } else if (mediaModalTarget === 'social') {
+      document.getElementById('socialCardImgBox')!.classList.add('hidden');
+      const img = document.getElementById('socialCardImgPreview') as HTMLImageElement;
+      img.src = selectedMediaItem.url;
+      img.classList.remove('hidden');
+    }
+    mediaModal.classList.add('hidden');
+    audit();
+  });
+
+  function clearFeaturedImage() {
+    featuredImageUrl = '';
+    document.getElementById('featuredImageBox')!.classList.add('hidden');
+    document.getElementById('featuredImagePlaceholder')!.classList.remove('hidden');
+    document.getElementById('canvasFeaturedPreview')!.classList.add('hidden');
+  }
+  document.getElementById('removeFeaturedBtn')?.addEventListener('click', clearFeaturedImage);
+  document.getElementById('removeCanvasFeaturedBtn')?.addEventListener('click', clearFeaturedImage);
+
+  // ==================== SNIPPET EDITOR MODAL ====================
+  const snippetModal = document.getElementById('snippetEditorModal')!;
+  function openSnippetModal(tab: 'general' | 'social' = 'general') {
+    (document.getElementById('modalSeoTitleInput') as HTMLInputElement).value = seoTitleEl.value || titleEl.value;
+    (document.getElementById('modalSlugInput') as HTMLInputElement).value = slugEl.value;
+    (document.getElementById('modalDescInput') as HTMLTextAreaElement).value = descEl.value;
+    (document.getElementById('socialTitleInput') as HTMLInputElement).value = seoTitleEl.value || titleEl.value;
+    (document.getElementById('socialDescInput') as HTMLTextAreaElement).value = descEl.value;
+    switchSnippetTab(tab);
+    syncSnippetModalPreviews();
+    snippetModal.classList.remove('hidden');
+  }
+
+  function switchSnippetTab(tab: string) {
+    document.querySelectorAll('.snip-tab-btn').forEach(b => {
+      const active = (b as HTMLElement).dataset.snipTab === tab;
+      b.className = `snip-tab-btn py-3 cursor-pointer ${active ? 'border-b-2 border-[#0693e3] text-[#0693e3] font-semibold' : 'text-[#555]'}`;
+    });
+    document.getElementById('snipTabGeneral')!.classList.toggle('hidden', tab !== 'general');
+    document.getElementById('snipTabSocial')!.classList.toggle('hidden', tab !== 'social');
+  }
+
+  document.querySelectorAll('.snip-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchSnippetTab((btn as HTMLElement).dataset.snipTab!));
+  });
+
+  function syncSnippetModalPreviews() {
+    const t = (document.getElementById('modalSeoTitleInput') as HTMLInputElement).value || 'Post Title';
+    const s = (document.getElementById('modalSlugInput') as HTMLInputElement).value || 'post-slug';
+    const d = (document.getElementById('modalDescInput') as HTMLTextAreaElement).value || 'Meta description preview...';
+
+    seoTitleEl.value = t;
+    slugEl.value = s;
+    descEl.value = d;
+
+    document.getElementById('modalSerpTitle')!.innerText = t;
+    document.getElementById('modalSerpUrl')!.innerText = `https://thecyberdefender.live/blog/${s}`;
+    document.getElementById('modalSerpDesc')!.innerText = d;
+    document.getElementById('modalTitleMeter')!.innerText = `${t.length} / 60`;
+    document.getElementById('modalDescMeter')!.innerText = `${d.length} / 160`;
+    document.getElementById('modalTitleBar')!.style.width = `${Math.min(100, (t.length / 60) * 100)}%`;
+    document.getElementById('modalDescBar')!.style.width = `${Math.min(100, (d.length / 160) * 100)}%`;
+
+    document.getElementById('socialCardTitle')!.innerText = (document.getElementById('socialTitleInput') as HTMLInputElement).value || t;
+    document.getElementById('socialCardDesc')!.innerText = (document.getElementById('socialDescInput') as HTMLTextAreaElement).value || d;
+    audit();
+  }
+
+  ['modalSeoTitleInput', 'modalSlugInput', 'modalDescInput', 'socialTitleInput', 'socialDescInput'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', syncSnippetModalPreviews);
+  });
+
+  document.getElementById('openSnippetModalBtn')?.addEventListener('click', () => openSnippetModal('general'));
+  document.getElementById('rmEditSnippetBtn')?.addEventListener('click', () => openSnippetModal('general'));
+  document.getElementById('openSocialModalBtn')?.addEventListener('click', () => openSnippetModal('social'));
+  document.getElementById('closeSnippetModalBtn')?.addEventListener('click', () => snippetModal.classList.add('hidden'));
+
+  document.getElementById('previewSchemaJsonBtn')?.addEventListener('click', () => {
+    const box = document.getElementById('schemaJsonPreviewBox')!;
+    box.classList.toggle('hidden');
+    const schema = {
+      '@context': 'https://schema.org',
+      '@type': (document.getElementById('schemaTypeSelect') as HTMLSelectElement).value || 'Article',
+      headline: seoTitleEl.value || titleEl.value || 'Untitled Post',
+      description: descEl.value || '',
+      author: { '@type': 'Person', name: authorEl.value || 'TheCyberDefender' },
+      datePublished: dateEl.value
+    };
+    box.innerText = JSON.stringify(schema, null, 2);
+  });
+
+  // ==================== CTRL+K COMMAND PALETTE ====================
+  const cmdModal = document.getElementById('commandPaletteModal')!;
+  const cmdInput = document.getElementById('commandSearchInput') as HTMLInputElement;
+
+  function openCommandPalette() {
+    cmdInput.value = '';
+    renderCommandResults('');
+    cmdModal.classList.remove('hidden');
+    cmdInput.focus();
+  }
+
+  function renderCommandResults(q: string) {
+    const all = Object.values(BLOCK_CATALOG).flat().filter(b => b.label.toLowerCase().includes(q.toLowerCase()));
+    const list = document.getElementById('commandResultsList')!;
+    list.innerHTML = all.slice(0, 15).map(b => `
+      <button type="button" data-cmd-block="${b.type}" class="w-full px-4 py-2.5 text-left hover:bg-[#3858e9] hover:text-white flex items-center gap-3 cursor-pointer">
+        <span class="font-bold">${b.icon}</span>
+        <span>Insert <strong>${b.label}</strong></span>
+      </button>
+    `).join('');
+    list.querySelectorAll('[data-cmd-block]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        insertNewBlock((btn as HTMLElement).dataset.cmdBlock!);
+        cmdModal.classList.add('hidden');
+      });
+    });
+  }
+
+  document.getElementById('commandPaletteBtn')?.addEventListener('click', openCommandPalette);
+  cmdInput?.addEventListener('input', () => renderCommandResults(cmdInput.value));
+  cmdModal?.addEventListener('click', (e) => { if (e.target === cmdModal) cmdModal.classList.add('hidden'); });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      openCommandPalette();
+    }
+  });
+
+  // ==================== GITHUB SETTINGS & TITLE/SLUG SYNC ====================
   if (ghTokenEl) ghTokenEl.value = localStorage.getItem('tcd_gh_token') || '';
   if (ghOwnerEl) ghOwnerEl.value = localStorage.getItem('tcd_gh_owner') || 'daud933612';
   if (ghRepoEl) ghRepoEl.value = localStorage.getItem('tcd_gh_repo') || 'thecyberdefender-blog';
 
-  configToggleBtn?.addEventListener('click', () => {
-    configDrawer?.classList.toggle('hidden');
-  });
+  configToggleBtn?.addEventListener('click', () => configDrawer?.classList.toggle('hidden'));
+  document.getElementById('closeConfigBtn')?.addEventListener('click', () => configDrawer?.classList.add('hidden'));
 
   [ghTokenEl, ghOwnerEl, ghRepoEl].forEach(input => {
     input?.addEventListener('input', () => {
@@ -257,118 +1736,155 @@ import {
     });
   });
 
-  // Auto-slug generator
   titleEl?.addEventListener('input', () => {
+    titleEl.style.height = 'auto';
+    titleEl.style.height = titleEl.scrollHeight + 'px';
+    const val = titleEl.value.trim() || 'Untitled Post';
+    document.getElementById('topBarTitlePreview')!.innerText = val;
+    document.getElementById('sidebarPostTitle')!.innerText = val;
+
     if (!slugEl.dataset.touched) {
-      slugEl.value = titleEl.value
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/(^-|-$)+/g, '');
+      slugEl.value = titleEl.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
     }
+    positionFloatingToolbar();
     audit();
   });
 
   slugEl?.addEventListener('input', () => {
-    slugEl.dataset.touched = "true";
+    slugEl.dataset.touched = 'true';
     audit();
   });
 
-  [descEl, contentEl, kwEl].forEach(el => el?.addEventListener('input', audit));
+  [descEl, seoTitleEl, kwEl].forEach(el => el?.addEventListener('input', audit));
 
-  function setStatus(id: string, pass: boolean) {
-    const row = document.getElementById(id);
-    if (!row) return;
-    const icon = row.querySelector('.status-icon');
-    if (pass) {
-      row.className = "flex items-center gap-2.5 text-emerald-400 font-semibold";
-      if (icon) icon.innerHTML = `<svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`;
-    } else {
-      row.className = "flex items-center gap-2.5 text-rose-400";
-      if (icon) icon.innerHTML = `<svg class="w-4 h-4 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
-    }
+  document.getElementById('clearEditorBtn')?.addEventListener('click', () => {
+    if (!confirm('Clear current post and reset blocks?')) return;
+    titleEl.value = '';
+    slugEl.value = '';
+    descEl.value = '';
+    blocks = [{ id: crypto.randomUUID(), type: 'paragraph', content: '' }];
+    selectedBlockId = blocks[0].id;
+    renderBlocks();
+  });
+
+  // ==================== REAL-TIME RANK MATH SEO AUDIT ENGINE ====================
+  function renderAuditItems(containerId: string, checks: { pass: boolean; text: string }[]) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = checks.map(c => `
+      <div class="flex items-start gap-2 ${c.pass ? 'text-emerald-700' : 'text-rose-700'}">
+        <span class="font-bold">${c.pass ? '✔' : '✖'}</span>
+        <span>${c.text}</span>
+      </div>
+    `).join('');
   }
 
   function audit() {
     const kw = (kwEl?.value || '').trim().toLowerCase();
-    const title = (titleEl?.value || '').toLowerCase();
+    const rawTitle = titleEl?.value || '';
+    const effectiveTitle = (seoTitleEl?.value || rawTitle).toLowerCase();
     const slug = (slugEl?.value || '').toLowerCase();
     const desc = (descEl?.value || '').toLowerCase();
-    const content = (contentEl?.value || '').toLowerCase();
-
+    const content = serializeMarkdown().toLowerCase();
     const words = content.trim() ? content.trim().split(/\s+/).length : 0;
-    if (wordCountLive) wordCountLive.innerText = `${words} words`;
 
-    let score = 0;
-    if (!kw) {
-      if (scoreVal) scoreVal.innerText = "0";
-      if (scoreLabel) {
-        scoreLabel.innerText = "Set Focus Keyword";
-        scoreLabel.className = "text-xs font-bold text-slate-500";
-      }
-      return;
-    }
+    document.getElementById('seoTitleCharCount')!.innerText = `${(seoTitleEl?.value || '').length} characters`;
+    document.getElementById('seoDescCharCount')!.innerText = `${(descEl?.value || '').length} characters`;
+    document.getElementById('rmSerpUrl')!.innerText = `https://thecyberdefender.live/blog/${slug || 'post-slug'}`;
+    document.getElementById('rmSerpTitle')!.innerText = `${seoTitleEl?.value || rawTitle || 'Untitled Post'} - TheCyberDefender`;
+    document.getElementById('rmSerpDesc')!.innerText = descEl?.value || 'Add a meta description to preview how your article appears on Google Search.';
 
-    const inTitle = title.includes(kw);
-    setStatus('check-kw-title', inTitle);
-    if (inTitle) score += 15;
+    const basicChecks = [
+      { pass: !!kw && effectiveTitle.includes(kw), text: 'Add Focus Keyword to the SEO title.' },
+      { pass: !!kw && desc.includes(kw), text: 'Add Focus Keyword to your SEO Meta Description.' },
+      { pass: !!kw && slug.includes(kw.replace(/\s+/g, '-')), text: 'Use Focus Keyword in the URL.' },
+      { pass: !!kw && content.slice(0, Math.max(120, Math.floor(content.length * 0.1))).includes(kw), text: 'Use Focus Keyword at the beginning of your content.' },
+      { pass: !!kw && content.includes(kw), text: 'Use Focus Keyword in the content.' },
+      { pass: words >= 600, text: `Content is ${words} words long. Consider using at least 600 words.` }
+    ];
 
-    const inDesc = desc.includes(kw);
-    setStatus('check-kw-desc', inDesc);
-    if (inDesc) score += 15;
+    const headings = blocks.filter(b => b.type.startsWith('heading')).map(b => b.content.toLowerCase());
+    const hasImgKw = blocks.some(b => b.type === 'image' && (b.alt || '').toLowerCase().includes(kw)) || !!featuredImageUrl;
+    const kwCount = kw && words > 0 ? (content.match(new RegExp(`\\b${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi')) || []).length : 0;
+    const density = words > 0 ? (kwCount / words) * 100 : 0;
 
-    const inSlug = slug.includes(kw.replace(/\s+/g, '-'));
-    setStatus('check-kw-url', inSlug);
-    if (inSlug) score += 15;
+    const additionalChecks = [
+      { pass: !!kw && headings.some(h => h.includes(kw)), text: 'Use Focus Keyword in subheading(s) like H2, H3, H4.' },
+      { pass: !!kw && hasImgKw, text: 'Add an image with your Focus Keyword as alt text.' },
+      { pass: density >= 0.8 && density <= 2.5, text: `Keyword Density is ${density.toFixed(1)}%. Aim for around 1%.` },
+      { pass: /\[.*\]\(https?:\/\/.*\)/.test(content), text: 'Link out to external resources.' }
+    ];
 
-    const first10 = content.slice(0, Math.max(100, Math.floor(content.length * 0.1)));
-    const inIntro = first10.includes(kw);
-    setStatus('check-kw-intro', inIntro);
-    if (inIntro) score += 15;
+    const titleReadChecks = [
+      { pass: !!kw && effectiveTitle.startsWith(kw), text: 'Use the Focus Keyword near the beginning of SEO title.' },
+      { pass: /\d+/.test(effectiveTitle), text: 'Your SEO title contains a number.' },
+      { pass: effectiveTitle.length >= 30 && effectiveTitle.length <= 65, text: 'SEO title length is optimal (30–65 chars).' }
+    ];
 
-    const headings = content.match(/#{2,3}\s+.*(?=\n|$)/g) || [];
-    const inHeadings = headings.some(h => h.toLowerCase().includes(kw));
-    setStatus('check-kw-heading', inHeadings);
-    if (inHeadings) score += 15;
+    const contentReadChecks = [
+      { pass: blocks.some(b => b.type === 'toc') || headings.length >= 2, text: 'Use a Table of Contents or clear subheadings.' },
+      { pass: blocks.some(b => b.type === 'image' || b.type === 'video') || !!featuredImageUrl, text: 'Use rich media like images or videos.' }
+    ];
 
-    const lengthPass = words >= 600;
-    setStatus('check-length', lengthPass);
-    if (lengthPass) score += 15;
-    else if (words >= 300) score += 8;
+    renderAuditItems('rmBasicList', basicChecks);
+    renderAuditItems('rmAdditionalList', additionalChecks);
+    renderAuditItems('rmTitleReadList', titleReadChecks);
+    renderAuditItems('rmContentReadList', contentReadChecks);
 
-    let count = 0;
-    if (words > 0 && kw) {
-      const reg = new RegExp(`\\b${kw}\\b`, 'gi');
-      count = (content.match(reg) || []).length;
-    }
-    const density = words > 0 ? (count / words) * 100 : 0;
-    const densityPass = density >= 0.8 && density <= 2.5;
-    setStatus('check-density', densityPass);
-    if (densityPass) score += 10;
-
-    score = Math.min(100, Math.max(0, score));
-    if (scoreVal) scoreVal.innerText = `${score}`;
-
-    if (scoreBox && scoreLabel) {
-      if (score >= 80) {
-        scoreBox.className = "w-16 h-16 rounded-2xl border-2 border-emerald-400 bg-emerald-400/10 flex items-center justify-center font-mono font-black text-2xl text-emerald-400 shadow-[0_0_20px_rgba(52,211,153,0.3)]";
-        scoreLabel.innerText = "Rank Math Great (100/100)";
-        scoreLabel.className = "text-xs font-bold text-emerald-400";
-      } else if (score >= 50) {
-        scoreBox.className = "w-16 h-16 rounded-2xl border-2 border-amber-400 bg-amber-400/10 flex items-center justify-center font-mono font-black text-2xl text-amber-400 shadow-[0_0_20px_rgba(251,191,36,0.3)]";
-        scoreLabel.innerText = "Good / Needs Work";
-        scoreLabel.className = "text-xs font-bold text-amber-400";
+    const updateBadge = (id: string, arr: { pass: boolean }[]) => {
+      const fails = arr.filter(i => !i.pass).length;
+      const badge = document.getElementById(id)!;
+      if (fails === 0) {
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-700 font-bold';
+        badge.innerText = 'All Good';
       } else {
-        scoreBox.className = "w-16 h-16 rounded-2xl border-2 border-rose-500 bg-rose-500/10 flex items-center justify-center font-mono font-black text-2xl text-rose-400 shadow-[0_0_20px_rgba(244,63,94,0.3)]";
-        scoreLabel.innerText = "Poor SEO Score";
-        scoreLabel.className = "text-xs font-bold text-rose-400";
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] bg-red-100 text-red-700 font-bold';
+        badge.innerText = `${fails} Errors`;
       }
-    }
+    };
+
+    updateBadge('badgeBasicSeo', basicChecks);
+    updateBadge('badgeAdditionalSeo', additionalChecks);
+    updateBadge('badgeTitleRead', titleReadChecks);
+    updateBadge('badgeContentRead', contentReadChecks);
+
+    const allChecks = [...basicChecks, ...additionalChecks, ...titleReadChecks, ...contentReadChecks];
+    const passed = allChecks.filter(c => c.pass).length;
+    const score = kw ? Math.round((passed / allChecks.length) * 100) : 0;
+
+    const pill = document.getElementById('openRankMathBtn')!;
+    document.getElementById('topScorePill')!.innerText = `${score} / 100`;
+    if (score >= 80) pill.className = 'h-9 px-3 rounded flex items-center gap-1.5 text-white text-xs font-bold bg-[#2ea355] cursor-pointer';
+    else if (score >= 50) pill.className = 'h-9 px-3 rounded flex items-center gap-1.5 text-white text-xs font-bold bg-[#e69b24] cursor-pointer';
+    else pill.className = 'h-9 px-3 rounded flex items-center gap-1.5 text-white text-xs font-bold bg-[#e35b5b] cursor-pointer';
   }
 
-  // Pure Client-Side Direct-to-GitHub Publishing (No Server Backend Needed)
-  publishBtn?.addEventListener('click', async () => {
+  // ==================== BLOCK SERIALIZER TO MARKDOWN ====================
+  function serializeMarkdown(): string {
+    return blocks.map(b => {
+      if (b.type === 'heading-1') return `# ${b.content}`;
+      if (b.type === 'heading-2') return `## ${b.content}`;
+      if (b.type === 'heading-3') return `### ${b.content}`;
+      if (b.type === 'heading-4') return `#### ${b.content}`;
+      if (b.type === 'heading-5') return `##### ${b.content}`;
+      if (b.type === 'heading-6') return `###### ${b.content}`;
+      if (b.type === 'quote' || b.type === 'pullquote') return `> ${b.content}`;
+      if (['code', 'syntaxhighlighter-code', 'preformatted'].includes(b.type)) return `\`\`\`\n${b.content}\n\`\`\``;
+      if (b.type === 'separator' || b.type === 'dynamic-hr') return `---`;
+      if (b.type === 'image' && b.url) return `![${b.alt || ''}](${b.url})`;
+      if (b.type === 'details') return `<details>\n<summary>Details</summary>\n\n${b.content}\n\n</details>`;
+      if (b.type === 'toc') {
+        const hs = blocks.filter(h => h.type.startsWith('heading') && h.content);
+        return hs.length ? `### Table of Contents\n` + hs.map(h => `- ${h.content}`).join('\n') : '';
+      }
+      return b.content;
+    }).filter(Boolean).join('\n\n');
+  }
+
+  // ==================== DIRECT-TO-GITHUB PUBLISHING ====================
+  async function commitToGitHub(isDraft: boolean) {
     const title = titleEl.value.trim();
-    const content = contentEl.value.trim();
+    const content = serializeMarkdown().trim();
     const slug = slugEl.value.trim();
 
     if (!title || !content || !slug) {
@@ -382,11 +1898,11 @@ import {
 
     if (!token || !owner || !repo) {
       configDrawer?.classList.remove('hidden');
-      alert('Please open "Sync Settings" and provide your GitHub Personal Access Token, Owner, and Repo name.');
+      alert('Please open Settings (⚙) and provide your GitHub Personal Access Token, Owner, and Repo name.');
       return;
     }
 
-    if (publishBtnText) publishBtnText.innerText = 'Transmitting to GitHub...';
+    if (publishBtnText) publishBtnText.innerText = isDraft ? 'Saving Draft...' : 'Publishing...';
 
     const cleanSlug = slug.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
     const fileBody = `---
@@ -394,7 +1910,9 @@ title: "${title.replace(/"/g, '\\"')}"
 description: "${(descEl.value || '').replace(/"/g, '\\"')}"
 pubDate: "${dateEl.value || new Date().toLocaleDateString('en-us', { month: 'short', day: 'numeric', year: 'numeric' })}"
 tag: "${tagEl.value || 'Cybersecurity'}"
-heroImage: ""
+heroImage: "${featuredImageUrl}"
+author: "${(authorEl.value || 'TheCyberDefender').replace(/"/g, '\\"')}"
+draft: ${isDraft}
 ---
 
 ${content}
@@ -404,7 +1922,6 @@ ${content}
     const url = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`;
 
     try {
-      // 1. Check if the file already exists to get its SHA (for updating)
       let sha: string | undefined;
       const checkRes = await fetch(url, {
         headers: {
@@ -418,7 +1935,6 @@ ${content}
         sha = fileInfo.sha;
       }
 
-      // 2. Commit file directly via GitHub REST API
       const encoded = btoa(unescape(encodeURIComponent(fileBody)));
       const putRes = await fetch(url, {
         method: 'PUT',
@@ -428,7 +1944,7 @@ ${content}
           'User-Agent': 'TheCyberDefender-Studio'
         },
         body: JSON.stringify({
-          message: `Publish post: ${title}`,
+          message: `${isDraft ? 'Save draft' : 'Publish post'}: ${title}`,
           content: encoded,
           sha: sha || undefined
         })
@@ -439,11 +1955,23 @@ ${content}
         throw new Error(errData.message || 'Failed to commit to GitHub');
       }
 
-      alert(`Published successfully! GitHub received the commit, and Cloudflare Pages is now building the update.`);
+      alert(isDraft
+        ? 'Draft saved to GitHub successfully!'
+        : 'Published successfully! GitHub received the commit, and Cloudflare Pages is now building the update.');
     } catch (err: any) {
       alert(`Publishing Failed: ${err.message}`);
     } finally {
-      if (publishBtnText) publishBtnText.innerText = 'Publish Post Live';
+      if (publishBtnText) publishBtnText.innerText = 'Publish';
     }
+  }
+
+  publishBtn?.addEventListener('click', () => {
+    const isDraft = (document.getElementById('postStatus') as HTMLSelectElement).value === 'draft';
+    commitToGitHub(isDraft);
   });
+
+  document.getElementById('saveDraftBtn')?.addEventListener('click', () => commitToGitHub(true));
+
+  // Initialize Canvas
+  renderBlocks();
 </script>

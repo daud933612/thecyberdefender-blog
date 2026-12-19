@@ -1,0 +1,111 @@
+<!-- Floating AI Chat Button -->
+<button
+  id="tcd-ai-toggle"
+  class="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-full bg-[#0a0f1c] border border-[#00d4ff]/60 text-white text-xs font-semibold shadow-lg hover:bg-[#131d33] flex items-center gap-2 cursor-pointer"
+>
+  <span>🤖</span> Ask Defender AI
+</button>
+
+<!-- Chat Window -->
+<div
+  id="tcd-ai-window"
+  class="hidden fixed bottom-20 right-5 z-50 w-[340px] max-w-[92vw] h-[440px] bg-[#0a0f1c] border border-[#1f2e4d] rounded-xl shadow-2xl flex flex-col overflow-hidden text-xs"
+>
+  <div class="px-4 py-3 bg-[#10182b] border-b border-[#1f2e4d] flex items-center justify-between text-white">
+    <div>
+      <strong class="block">Defender AI</strong>
+      <span class="text-[10px] text-[#00d4ff]">Trained strictly on published articles</span>
+    </div>
+    <button id="tcd-ai-close" class="text-lg text-gray-400 hover:text-white cursor-pointer">&times;</button>
+  </div>
+
+  <div id="tcd-ai-messages" class="flex-1 p-3 overflow-y-auto space-y-2.5 text-gray-200">
+    <div class="p-2.5 rounded-lg bg-[#162038] text-[11px]">
+      Ask me anything! My answers are based strictly on the latest articles published on this site.
+    </div>
+  </div>
+
+  <form id="tcd-ai-form" class="p-2.5 border-t border-[#1f2e4d] flex gap-2 bg-[#10182b]">
+    <input
+      id="tcd-ai-input"
+      type="text"
+      placeholder="Ask about our articles..."
+      class="flex-1 px-3 py-2 rounded-lg bg-[#0a0f1c] border border-[#2a3b5f] text-white focus:outline-none focus:border-[#00d4ff]"
+    />
+    <button type="submit" class="px-3 py-2 rounded-lg bg-[#00d4ff] text-[#0a0f1c] font-bold cursor-pointer">
+      Send
+    </button>
+  </form>
+</div>
+
+<script>
+  const toggleBtn = document.getElementById('tcd-ai-toggle');
+  const closeBtn = document.getElementById('tcd-ai-close');
+  const win = document.getElementById('tcd-ai-window');
+  const form = document.getElementById('tcd-ai-form');
+  const input = document.getElementById('tcd-ai-input') as HTMLInputElement;
+  const msgs = document.getElementById('tcd-ai-messages')!;
+
+  let articlesCache: any[] | null = null;
+
+  async function loadKnowledge() {
+    if (!articlesCache) {
+      const res = await fetch('/ai-knowledge.json');
+      articlesCache = await res.json();
+    }
+    return articlesCache!;
+  }
+
+  function addBubble(text: string, isUser = false) {
+    const div = document.createElement('div');
+    div.className = isUser
+      ? 'p-2.5 rounded-lg bg-[#3858e9] text-white ml-8 text-[11px]'
+      : 'p-2.5 rounded-lg bg-[#162038] text-gray-200 mr-6 text-[11px] whitespace-pre-wrap';
+    div.textContent = text;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+    return div;
+  }
+
+  toggleBtn?.addEventListener('click', () => win?.classList.toggle('hidden'));
+  closeBtn?.addEventListener('click', () => win?.classList.add('hidden'));
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (!q) return;
+    input.value = '';
+    addBubble(q, true);
+    const loading = addBubble('Searching published articles...');
+
+    try {
+      const articles = await loadKnowledge();
+      const keywords = q.toLowerCase().split(/\s+/).filter((w) => w.length > 2);
+
+      // Rank the most relevant articles to fit cleanly in the free AI context
+      const ranked = articles
+        .map((a) => {
+          const text = `${a.title} ${a.description} ${a.content}`.toLowerCase();
+          const score = keywords.reduce((sum, kw) => sum + (text.includes(kw) ? 1 : 0), 0);
+          return { ...a, score };
+        })
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 4);
+
+      const articlesContext = ranked
+        .map((a) => `TITLE: ${a.title}\nURL: ${a.url}\nSUMMARY: ${a.description}\nCONTENT: ${a.content}`)
+        .join('\n\n---\n\n');
+
+      const res = await fetch('/api/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: q, articlesContext })
+      });
+
+      const data = await res.json();
+      loading.textContent = data.answer || data.error || 'Sorry, something went wrong.';
+    } catch {
+      loading.textContent = 'Could not reach the AI endpoint. (Note: /api/ask runs on Cloudflare Pages once deployed.)';
+    }
+  });
+</script>
