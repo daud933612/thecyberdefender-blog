@@ -11,7 +11,10 @@ const allPosts = (await getCollection('blog')).sort(
 const featuredArticles = allPosts.slice(0, 3);
 ---
 
-<Layout title="Cybersecurity Insights for a Safer Digital World">
+<Layout
+  title="Cybersecurity Insights for a Safer Digital World"
+  description="Actionable intelligence, in-depth tutorials, and expert insights to help you stay secure in a connected world."
+>
   <!-- HERO SECTION -->
   <section class="relative pt-6 pb-16 md:py-16 overflow-hidden">
     <div class="max-w-[1400px] mx-auto px-6">
@@ -218,3 +221,4 @@ const featuredArticles = allPosts.slice(0, 3);
     </div>
   </section>
 </Layout>
+```[cite: 12]

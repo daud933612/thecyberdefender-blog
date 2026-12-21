@@ -1,5 +1,17 @@
 ---
 import { Shield, Home, FileText, Wrench, BookOpen, User, Mail, PenTool, ArrowRight } from 'lucide-astro';
+
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+const footerLinks = [
+  { name: 'Home', href: '/', icon: Home },
+  { name: 'Articles', href: '/articles/', icon: FileText },
+  { name: 'Tools', href: '/tools/', icon: Wrench },
+  { name: 'Guides', href: '/guides/', icon: BookOpen },
+  { name: 'About', href: '/about/', icon: User },
+  { name: 'Contact', href: '/contact/', icon: Mail },
+  { name: 'Write for Us', href: '/write-for-us/', icon: PenTool },
+];
 ---
 
 <footer class="mt-20 border-t border-cyan-500/15 bg-[#03070D]">
@@ -10,7 +22,7 @@ import { Shield, Home, FileText, Wrench, BookOpen, User, Mail, PenTool, ArrowRig
         <span class="text-xl">🚀</span>
         <span class="text-sm font-semibold text-slate-200">Ready to build a safer digital world?</span>
       </div>
-      <a href="/articles" class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold transition-all shadow-md shadow-sky-500/25">
+      <a href="/articles/" class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold transition-all shadow-md shadow-sky-500/25">
         <span>Explore Now</span>
         <ArrowRight class="w-3.5 h-3.5" />
       </a>
@@ -34,34 +46,28 @@ import { Shield, Home, FileText, Wrench, BookOpen, User, Mail, PenTool, ArrowRig
 
     <!-- Quick Icon Navigation Grid -->
     <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3 max-w-4xl mx-auto">
-      <a href="/" class="flex flex-col items-center p-3 rounded-xl bg-[#081120] border border-cyan-500/10 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-400 transition-all text-center">
-        <Home class="w-4 h-4 mb-1.5 text-cyan-400" />
-        <span class="text-xs font-medium">Home</span>
-      </a>
-      <a href="/articles" class="flex flex-col items-center p-3 rounded-xl bg-[#081120] border border-cyan-500/10 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-400 transition-all text-center">
-        <FileText class="w-4 h-4 mb-1.5 text-cyan-400" />
-        <span class="text-xs font-medium">Articles</span>
-      </a>
-      <a href="/tools" class="flex flex-col items-center p-3 rounded-xl bg-[#081120] border border-cyan-500/10 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-400 transition-all text-center">
-        <Wrench class="w-4 h-4 mb-1.5 text-cyan-400" />
-        <span class="text-xs font-medium">Tools</span>
-      </a>
-      <a href="/guides" class="flex flex-col items-center p-3 rounded-xl bg-[#081120] border border-cyan-500/10 hover:border-cyan-400/40 text-slate-300 hover:text-cyan-400 transition-all text-center">
-        <BookOpen class="w-4 h-4 mb-1.5 text-cyan-400" />
-        <span class="text-xs font-medium">Guides</span>
-      </a>
-      <a href="/about" class="flex flex-col items-center p-3 rounded-xl bg-[#081120] border border-cyan-500/10 hover:border-cyan-400/40 text-slate-300 hover:text-cyan-400 transition-all text-center">
-        <User class="w-4 h-4 mb-1.5 text-cyan-400" />
-        <span class="text-xs font-medium">About</span>
-      </a>
-      <a href="/contact" class="flex flex-col items-center p-3 rounded-xl bg-[#081120] border border-cyan-500/10 hover:border-cyan-400/40 text-slate-300 hover:text-cyan-400 transition-all text-center">
-        <Mail class="w-4 h-4 mb-1.5 text-cyan-400" />
-        <span class="text-xs font-medium">Contact</span>
-      </a>
-      <a href="/write-for-us" class="flex flex-col items-center p-3 rounded-xl bg-[#081120] border border-cyan-500/10 hover:border-cyan-400/40 text-slate-300 hover:text-cyan-400 transition-all text-center">
-        <PenTool class="w-4 h-4 mb-1.5 text-cyan-400" />
-        <span class="text-xs font-medium">Write for Us</span>
-      </a>
+      {footerLinks.map((item) => {
+        const IconComp = item.icon;
+        const itemPath = item.href.replace(/\/$/, '') || '/';
+        const isActive = itemPath === '/'
+          ? currentPath === '/'
+          : currentPath === itemPath || currentPath.startsWith(itemPath + '/');
+
+        return (
+          <a
+            href={item.href}
+            aria-current={isActive ? 'page' : undefined}
+            class={`flex flex-col items-center p-3 rounded-xl border transition-all text-center ${
+              isActive
+                ? 'bg-cyan-500/10 border-cyan-400/50 text-cyan-400'
+                : 'bg-[#081120] border-cyan-500/10 hover:border-cyan-400/40 text-slate-300 hover:text-cyan-400'
+            }`}
+          >
+            <IconComp class="w-4 h-4 mb-1.5 text-cyan-400" />
+            <span class="text-xs font-medium">{item.name}</span>
+          </a>
+        );
+      })}
     </div>
 
     <!-- Copyright & Policy Links -->
@@ -69,8 +75,8 @@ import { Shield, Home, FileText, Wrench, BookOpen, User, Mail, PenTool, ArrowRig
       <span>&copy; {new Date().getFullYear()} TheCyberDefender.live &bull; All Rights Reserved.</span>
       <span class="hidden sm:inline text-slate-700">&bull;</span>
       <div class="flex items-center gap-4">
-        <a href="/privacy" class="hover:text-cyan-400 transition-colors">Privacy Policy</a>
-        <a href="/terms" class="hover:text-cyan-400 transition-colors">Terms of Service</a>
+        <a href="/privacy/" class="hover:text-cyan-400 transition-colors">Privacy Policy</a>
+        <a href="/terms/" class="hover:text-cyan-400 transition-colors">Terms of Service</a>
       </div>
     </div>
   </div>

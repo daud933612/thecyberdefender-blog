@@ -1,15 +1,15 @@
 ---
-import { Shield, Search } from 'lucide-astro';
+import { Shield, Search, Menu, X } from 'lucide-astro';
 
 // Normalize current path (remove trailing slash for consistent matching)
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 
 const navLinks = [
   { name: 'Home', href: '/' },
-  { name: 'Articles', href: '/articles' },
-  { name: 'Tools', href: '/tools' },
-  { name: 'Guides', href: '/guides' },
-  { name: 'Write for Us', href: '/write-for-us' },
+  { name: 'Articles', href: '/articles/' },
+  { name: 'Tools', href: '/tools/' },
+  { name: 'Guides', href: '/guides/' },
+  { name: 'Write for Us', href: '/write-for-us/' },
 ];
 ---
 
@@ -26,20 +26,21 @@ const navLinks = [
       </div>
     </a>
 
-    <!-- Nav Items with Dynamic Active Detection -->
-    <nav class="hidden md:flex items-center gap-7 text-[13px] font-medium">
+    <!-- Desktop Nav Items with Dynamic Active Detection -->
+    <nav class="hidden md:flex items-center gap-7 text-[13px] font-medium" aria-label="Main navigation">
       {navLinks.map((item) => {
         const itemPath = item.href.replace(/\/$/, '') || '/';
-        const isActive = itemPath === '/' 
-          ? currentPath === '/' 
+        const isActive = itemPath === '/'
+          ? currentPath === '/'
           : currentPath === itemPath || currentPath.startsWith(itemPath + '/');
 
         return (
-          <a 
-            href={item.href} 
+          <a
+            href={item.href}
+            aria-current={isActive ? 'page' : undefined}
             class={`relative py-1 transition-colors whitespace-nowrap ${
-              isActive 
-                ? 'text-[#00E5FF] font-semibold' 
+              isActive
+                ? 'text-[#00E5FF] font-semibold'
                 : 'text-slate-300 hover:text-[#00E5FF]'
             }`}
           >
@@ -52,10 +53,10 @@ const navLinks = [
       })}
     </nav>
 
-    <!-- Actions Cluster (Only Search & Subscribe) -->
+    <!-- Actions Cluster -->
     <div class="flex items-center gap-3 shrink-0">
-      <!-- Quick Command Search Bar Pill Trigger (Opens Modal on click or Ctrl+K) -->
-      <button 
+      <!-- Quick Command Search Bar Pill Trigger -->
+      <button
         type="button"
         data-open-search
         aria-label="Search articles"
@@ -69,12 +70,71 @@ const navLinks = [
       </button>
 
       <!-- Smooth Scroll to Homepage Newsletter -->
-      <a 
-        href="/#newsletter" 
+      <a
+        href="/#newsletter"
         class="px-4 py-2 rounded-xl bg-[#00D2EE] hover:bg-cyan-300 text-slate-950 font-bold text-xs shadow-[0_0_20px_rgba(0,210,238,0.45)] transition-all cursor-pointer"
       >
         Subscribe
       </a>
+
+      <!-- Mobile Menu Toggle -->
+      <button
+        id="mobile-menu-toggle"
+        type="button"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        class="md:hidden p-2 rounded-xl bg-[#071120] border border-cyan-500/20 text-slate-300 hover:text-cyan-400 hover:border-cyan-400/60 transition-colors cursor-pointer"
+      >
+        <Menu id="mobile-menu-icon-open" class="w-5 h-5" />
+        <X id="mobile-menu-icon-close" class="w-5 h-5 hidden" />
+      </button>
     </div>
   </div>
+
+  <!-- Mobile Navigation Drawer -->
+  <nav
+    id="mobile-nav-drawer"
+    aria-label="Mobile navigation"
+    class="hidden md:hidden border-t border-cyan-500/15 bg-[#030712]/98 px-6 py-4 space-y-1"
+  >
+    {navLinks.map((item) => {
+      const itemPath = item.href.replace(/\/$/, '') || '/';
+      const isActive = itemPath === '/'
+        ? currentPath === '/'
+        : currentPath === itemPath || currentPath.startsWith(itemPath + '/');
+
+      return (
+        <a
+          href={item.href}
+          aria-current={isActive ? 'page' : undefined}
+          class={`block px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+            isActive
+              ? 'bg-cyan-500/15 text-[#00E5FF] border border-cyan-500/30 font-semibold'
+              : 'text-slate-300 hover:bg-slate-800/50 hover:text-cyan-400 border border-transparent'
+          }`}
+        >
+          {item.name}
+        </a>
+      );
+    })}
+  </nav>
 </header>
+
+<script is:inline>
+  (function () {
+    const toggleBtn = document.getElementById('mobile-menu-toggle');
+    const drawer = document.getElementById('mobile-nav-drawer');
+    const iconOpen = document.getElementById('mobile-menu-icon-open');
+    const iconClose = document.getElementById('mobile-menu-icon-close');
+
+    if (!toggleBtn || !drawer) return;
+
+    toggleBtn.addEventListener('click', () => {
+      const isOpen = drawer.classList.toggle('hidden') === false;
+      toggleBtn.setAttribute('aria-expanded', String(isOpen));
+      iconOpen?.classList.toggle('hidden', isOpen);
+      iconClose?.classList.toggle('hidden', !isOpen);
+    });
+  })();
+</script>
