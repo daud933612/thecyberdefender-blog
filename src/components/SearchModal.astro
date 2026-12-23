@@ -7,7 +7,7 @@ const searchIndex = allPosts.map(post => ({
   title: post.data.title,
   description: post.data.description || '',
   tag: post.data.tag || 'Article',
-  slug: `/articles/${post.slug}/`,
+  slug: `/blog/${post.id}/`,
   date: new Date(post.data.pubDate).toLocaleDateString('en-us', { month: 'short', day: 'numeric', year: 'numeric' })
 }));
 ---
